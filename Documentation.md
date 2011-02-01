@@ -104,7 +104,8 @@ Amqp defines 2 ways of receiving messages from a broker, the simplest of these i
         printf("There are no messages on the queue %s, try running the demo-producer script to add some first!\n", $Q);
     } else if ($response->getClassProto()->getSpecName() == 'basic' && 
                $response->getMethodProto()->getSpecName() == 'get-ok') {
-        printf("1 Message read from %s (%d messages remain on the queue):\n%s\n", $Q, $response->getField('message-count'), $response->getContent());
+        printf("1 Message read from %s (%d messages remain on the queue):\n%s\n",
+               $Q, $response->getField('message-count'), $response->getContent());
         // Now, remember that unless you 'ack' this message, it'll stay on the broker
         // Alternatively, you can choose to reject a message with basic.reject
         $ackParams = array('delivery-tag' => $response->getField('delivery-tag'),
