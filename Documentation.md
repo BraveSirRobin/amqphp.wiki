@@ -15,18 +15,15 @@ First you need to generate the Amqp protocol bindings, there's a PHP script to d
 
 You should now be able to run one of the test scripts, from the CLI it's probably best to run tests/forker.php - you can  manipulate the RabbitMQ connection parameters and the number of Proudcers / Consumers in the forker.xml config file.
 
-
 ## A Simple producer
-Here's the minimum amount of code you need to send a message to a pre-existing message queue (Note that this file is [in the Github repo](https://github.com/BraveSirRobin/amqphp/blob/master/tests/most-basic-producer.php)):
+Here's the minimum amount of code you need to send a message to a pre-existing message queue (Note that this file is [in the Github repo](https://github.com/BraveSirRobin/amqphp/blob/master/tests/demo-producer.php)):
 
     use amqp_091 as amqp;
     use amqp_091\protocol;
     use amqp_091\wire;
 
     require __DIR__ . '/../amqp.php';
-
-    // Messages will be sent to this exchange
-    $EX = 'unit-test-basic';
+    require __DIR__ . '/demo-common.php';
 
     // Basic RabbitMQ connection settings
     $config = array (
@@ -35,11 +32,12 @@ Here's the minimum amount of code you need to send a message to a pre-existing m
                      'vhost' => 'robin'
                      );
 
-
     // Connect to the RabbitMQ server, set up an Amqp channel
     $conn = new amqp\Connection($config);
     $conn->connect();
     $chan = $conn->getChannel();
+
+    initialiseDemo();
 
     // Prepare the 'header parameters' and message content - these will
     // be sent to RabbitMQ
@@ -48,14 +46,18 @@ Here's the minimum amount of code you need to send a message to a pre-existing m
                            'routing-key' => '',
                            'mandatory' => false,
                            'immediate' => false,
-                           'exchange' => $EX);
-    $message = "You payload goes here!";
+                           'exchange' => $EX_NAME);
+
 
     // Create a Message object
-    $basicP = $chan->basic('publish', $publishParams, $message);
+    $basicP = $chan->basic('publish', $publishParams);
 
-    // Send the Message to the RabbitMQ broker using the channel set up earlier.
-    $chan->invoke($basicP);
+    // Send multiple messages to the RabbitMQ broker using the channel set up earlier.
+    $messages = array('Hi!', 'guten Tag', 'ciao', 'buenos días', 'end');
+    foreach ($messages as $m) {
+        $basicP->setContent($m);
+        $chan->invoke($basicP);
+    }
 
 
     $chan->shutdown();
@@ -70,3 +72,50 @@ This script will attempt to post a message to a RabbitMQ broker on `localhost:56
 * Send the Amqp message to the broker.  The line `$chan->invoke($basicP)` causes AMQPHP to serialise the message you provide, and send this to the RabbitMQ broker.  Note that you could send multiple messages using the same $basicP object, or even change the message by saying `$basicP->setcontent('something else')`, then `$chan->invoke($basicP)` to send a different message.  Once this step has completed, the RabbitMQ server should have received (and possibly delivered) your message(s).
 * Disconnect from the channel and connection.  The shutdown methods should be used to gracefully disconnect from the broker by sending Amqp disconnect commands.  If you omit these steps, you won't get any errors in your consumer script, but your RabbitMQ server won't be very happy, as it's stongly advised (by the RabbitMQ team) to gracefully disconnect in this way.  After this step completes, you've shut down your Channel, Connection and the underlying TCP connection, if you want to send more messages you need to re-connect the $conn object.
 
+
+## A Simple message reader
+Amqp defines 2 ways of receiving messages from a broker, the simplest of these is the basic.get command.  Here's a demo script (again, this is in the Github repo):
+
+    // Basic RabbitMQ connection settings
+    $config = array (
+                     'username' => 'testing',
+                     'userpass' => 'letmein',
+                     'vhost' => 'robin'
+                     );
+
+
+    // Connect to the RabbitMQ server, set up an Amqp channel
+    $conn = new amqp\Connection($config);
+    $conn->connect();
+    $chan = $conn->getChannel();
+
+    initialiseDemo();
+
+    // Now, we're ready to read a message
+    $getParams = array('queue' => $Q, 'no-ack' => false);
+    $getCommand = $chan->basic('get', $getParams);
+
+    // Send our command
+    $response = $chan->invoke($getCommand);
+
+    // Examine the response to see what we've got...
+    if ($response->getClassProto()->getSpecName() == 'basic' && 
+        $response->getMethodProto()->getSpecName() == 'get-empty') {
+        printf("There are no messages on the queue %s, try running the demo-producer script to add some first!\n", $Q);
+    } else if ($response->getClassProto()->getSpecName() == 'basic' && 
+               $response->getMethodProto()->getSpecName() == 'get-ok') {
+        printf("1 Message read from %s (%d messages remain on the queue):\n%s\n", $Q, $response->getField('message-count'), $response->getContent());
+        // Now, remember that unless you 'ack' this message, it'll stay on the broker
+        // Alternatively, you can choose to reject a message with basic.reject
+        $ackParams = array('delivery-tag' => $response->getField('delivery-tag'),
+                           'multiple' => false);
+        $ack = $chan->basic('ack', $ackParams);
+        $chan->invoke($ack);
+    }
+
+
+    // Gracefully close the connection
+    $chan->shutdown();
+    $conn->shutdown();
+
+The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".
