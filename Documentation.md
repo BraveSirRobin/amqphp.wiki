@@ -139,19 +139,19 @@ The Amqphp API provides methods to start and stop consumers, and a method for li
 
 Consumer classes that receive messages should always implement the Consumer interface, but usually you should subclass the SimpleConsumer class instead.  Here's an example (again, this one's in the demos folder):
 
-`class DemoConsumer extends amqp\SimpleConsumer`
-`{`
-`    // Print the message we've received and send an Ack back to the broker`
-`    function handleDelivery (wire\Method $meth, amqp\Channel $chan) {`
-`        printf("[message received]\n%s\n", $meth->getContent());`
-`        if ($meth->getContent() == 'end') {`
-`            return array(amqp\CONSUMER_CANCEL, amqp\CONSUMER_ACK);`
-`        } else if ($meth->getContent() == 'reject') {`
-`            return amqp\CONSUMER_REJECT;`
-`        } else {`
-`            return amqp\CONSUMER_ACK;`
-`        }`
-`    }`
-`}`
+    class DemoConsumer extends amqp\SimpleConsumer
+    {
+        // Print the message we've received and send an Ack back to the broker
+        function handleDelivery (wire\Method $meth, amqp\Channel $chan) {
+            printf("[message received]\n%s\n", $meth->getContent());
+            if ($meth->getContent() == 'end') {
+                return array(amqp\CONSUMER_CANCEL, amqp\CONSUMER_ACK);
+            } else if ($meth->getContent() == 'reject') {
+                return amqp\CONSUMER_REJECT;
+            } else {
+                return amqp\CONSUMER_ACK;
+            }
+        }
+    }
 
 Pretty basic really!  There are other callbacks available for different parts of the lifecycle, the most important one is `handleDelivery()` which is called when a message is received.  You respond to the message by retuning one or more response codes - these instruct the Channel object to respond to the message in one or more ways.  You can also send other Amqp messages from inside the `handleDelivery()` method (perhaps a basic.publish as part of a RPC type messaging pattern), you should use the Channel object in the second argument.
