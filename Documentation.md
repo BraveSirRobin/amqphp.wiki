@@ -155,3 +155,5 @@ Consumer classes that receive messages should always implement the Consumer inte
     }
 
 Pretty basic really!  There are other callbacks available for different parts of the lifecycle, the most important one is `handleDelivery()` which is called when a message is received.  You respond to the message by retuning one or more response codes - these instruct the Channel object to respond to the message in one or more ways.  You can also send other Amqp messages from inside the `handleDelivery()` method (perhaps a basic.publish as part of a RPC type messaging pattern), you should use the Channel object in the second argument.
+
+Amqphp also provides several methods of escaping from the select loop (in case you don't want to loop for ever, perhaps inside a web server).  There are timeout, callback and logic-based exit strategies available, these are listed and explained in the [demo consumer script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-consumer.php)
