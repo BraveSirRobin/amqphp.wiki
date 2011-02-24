@@ -125,13 +125,13 @@ The basic.get command has 2 possible response messages, a 'get-ok' response mean
 ## Implementing a Consumer
 Consumers are objects which you register with a Channel object that are called each time the Amqp broker sends you a message.  A good way to understand what's happening here is to look at how the Amqp protocol begins and stops consume sessions:
 
-1) Client -> Broker : "Hi, I'd like to receive messages from Queue XXX"
-2) Broker -> Client : "Okay, get ready!"
-3) Broker -> Client : "Here's message abc123"
-4) Client -> Broker : "Acknowledge that one"
-5) Broker -> Client : "Here's message def456"
-6) Client -> Broker : "Reject that one"
-6) Client -> Broker : "I want to stop recieving now."
+1. Client -> Broker : "Hi, I'd like to receive messages from Queue XXX"
+2. Broker -> Client : "Okay, get ready!"
+3. Broker -> Client : "Here's message abc123"
+4. Client -> Broker : "Acknowledge that one"
+5. Broker -> Client : "Here's message def456"
+6. Client -> Broker : "Reject that one"
+7. Client -> Broker : "I want to stop recieving now."
 
 The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
 
