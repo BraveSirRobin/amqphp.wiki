@@ -131,3 +131,40 @@ Consumer classes that receive messages should always implement the Consumer inte
 Pretty basic really!  There are other callbacks available for different parts of the lifecycle, the most important one is `handleDelivery()` which is called when a message is received.  You respond to the message by retuning one or more response codes - these instruct the Channel object to respond to the message in one or more ways.  You can also send other Amqp messages from inside the `handleDelivery()` method (perhaps a basic.publish as part of a RPC type messaging pattern), you should use the Channel object in the second argument.
 
 Amqphp also provides several methods of escaping from the select loop (in case you don't want to loop for ever, perhaps inside a web server).  There are timeout, callback and logic-based exit strategies available, these are listed and explained in the [demo consumer script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-consumer.php)
+
+## Publishing Confirms
+The RabbitMQ people have released an extension to the core AMQP 0.9.1 protocol to support [publishing confirmation messages](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/).  Amqphp supports these via. the use of a special callback function:
+
+    $conn = new amqp\Connection($config);
+    $conn->connect();
+    $chan = $conn->getChannel();
+
+    initialiseDemo();
+
+    // Prepare the 'header parameters' and message content - these will
+    // be sent to RabbitMQ
+    $publishParams = array('content-type' => 'text/plain',
+                           'content-encoding' => 'UTF-8',
+                           'routing-key' => '',
+                           'mandatory' => false,
+                           'immediate' => false,
+                           'exchange' => $EX_NAME);
+
+
+    // Create a Message object
+    $basicP = $chan->basic('publish', $publishParams, 'Content goes here.');
+
+    // Do this before sending the message, it sends the required amqp commans
+    // and starts numbering outgoing messages.
+    $chan->setConfirmMode();
+
+    $chan->invoke($basicP);
+
+    // Set listener functions on the channel
+    $chan->setPublishConfirmCallback(function ($meth) {
+            printf("Publish confirmed for message %s\n", $meth->getField('delivery-tag'));
+    });
+
+    // invoke the select method to listen for responses
+    $conn->select();
+
