@@ -135,4 +135,23 @@ Consumers are objects which you register with a Channel object that are called e
 
 The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
 
-The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is Connection->select() - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP (and used in Connection->select()!).  Once you've called select(), Amqphp will listen for incoming messages and deliver them as soon as they've arrived.  
+The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is Connection->select() - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
+
+Consumer classes that receive messages should always implement the Consumer interface, but usually you should subclass the SimpleConsumer class instead.  Here's an example (again, this one's in the demos folder):
+
+`class DemoConsumer extends amqp\SimpleConsumer`
+`{`
+`    // Print the message we've received and send an Ack back to the broker`
+`    function handleDelivery (wire\Method $meth, amqp\Channel $chan) {`
+`        printf("[message received]\n%s\n", $meth->getContent());`
+`        if ($meth->getContent() == 'end') {`
+`            return array(amqp\CONSUMER_CANCEL, amqp\CONSUMER_ACK);`
+`        } else if ($meth->getContent() == 'reject') {`
+`            return amqp\CONSUMER_REJECT;`
+`        } else {`
+`            return amqp\CONSUMER_ACK;`
+`        }`
+`    }`
+`}`
+
+Pretty basic really!  There are other callbacks available for different parts of the lifecycle, the most important one is `handleDelivery()` which is called when a message is received.  You respond to the message by retuning one or more response codes - these instruct the Channel object to respond to the message in one or more ways.  You can also send other Amqp messages from inside the `handleDelivery()` method (perhaps a basic.publish as part of a RPC type messaging pattern), you should use the Channel object in the second argument.
