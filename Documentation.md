@@ -93,7 +93,7 @@ Amqp defines 2 ways of receiving messages from a broker, the simplest of these i
         // Message payload is here: $response->getContent()
     }
 
-The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".  Normally, you would also either ack or reject the message by sending basic.get or basic.ack, copying the delivery-tag to the outgoing message.
+The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".  Normally, you would also either ack or reject the message by sending basic.get or basic.ack, copying the delivery-tag to the outgoing message.  There's a [simple demo script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-get-command.php) in the repos.
 
 
 ## Implementing a Consumer
