@@ -120,3 +120,19 @@ Amqp defines 2 ways of receiving messages from a broker, the simplest of these i
     $conn->shutdown();
 
 The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".
+
+
+## Implementing a Consumer
+Consumers are objects which you register with a Channel object that are called each time the Amqp broker sends you a message.  A good way to understand what's happening here is to look at how the Amqp protocol begins and stops consume sessions:
+
+1) Client -> Broker : "Hi, I'd like to receive messages from Queue XXX"
+2) Broker -> Client : "Okay, get ready!"
+3) Broker -> Client : "Here's message abc123"
+4) Client -> Broker : "Acknowledge that one"
+5) Broker -> Client : "Here's message def456"
+6) Client -> Broker : "Reject that one"
+6) Client -> Broker : "I want to stop recieving now."
+
+The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
+
+The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is Connection->select() - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP (and used in Connection->select()!).  Once you've called select(), Amqphp will listen for incoming messages and deliver them as soon as they've arrived.  
