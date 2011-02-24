@@ -74,24 +74,10 @@ This script will attempt to post a message to a RabbitMQ broker on `localhost:56
 
 
 ## A Simple message reader
-Amqp defines 2 ways of receiving messages from a broker, the simplest of these is the basic.get command.  Here's a demo script (again, this is in the Github repo):
-
-    // Basic RabbitMQ connection settings
-    $config = array (
-                     'username' => 'testing',
-                     'userpass' => 'letmein',
-                     'vhost' => 'robin'
-                     );
+Amqp defines 2 ways of receiving messages from a broker, the simplest of these is the basic.get command.  This command will be familiar to web programmers as it uses an HTTP-like request/response messaging pattern.  Here's a snip of code that demonstrates this in Amqphp:
 
 
-    // Connect to the RabbitMQ server, set up an Amqp channel
-    $conn = new amqp\Connection($config);
-    $conn->connect();
-    $chan = $conn->getChannel();
-
-    initialiseDemo();
-
-    // Now, we're ready to read a message
+    // Prepare the basic.get command, this is like an HTTP request (except you can't POST anything ;-)
     $getParams = array('queue' => $Q, 'no-ack' => false);
     $getCommand = $chan->basic('get', $getParams);
 
@@ -101,25 +87,13 @@ Amqp defines 2 ways of receiving messages from a broker, the simplest of these i
     // Examine the response to see what we've got...
     if ($response->getClassProto()->getSpecName() == 'basic' && 
         $response->getMethodProto()->getSpecName() == 'get-empty') {
-        printf("There are no messages on the queue %s, try running the demo-producer script to add some first!\n", $Q);
+        // This response means that the target $Q has no messages at this time
     } else if ($response->getClassProto()->getSpecName() == 'basic' && 
                $response->getMethodProto()->getSpecName() == 'get-ok') {
-        printf("1 Message read from %s (%d messages remain on the queue):\n%s\n",
-               $Q, $response->getField('message-count'), $response->getContent());
-        // Now, remember that unless you 'ack' this message, it'll stay on the broker
-        // Alternatively, you can choose to reject a message with basic.reject
-        $ackParams = array('delivery-tag' => $response->getField('delivery-tag'),
-                           'multiple' => false);
-        $ack = $chan->basic('ack', $ackParams);
-        $chan->invoke($ack);
+        // Message payload is here: $response->getContent()
     }
 
-
-    // Gracefully close the connection
-    $chan->shutdown();
-    $conn->shutdown();
-
-The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".
+The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".  Normally, you would also either ack or reject the message by sending basic.get or basic.ack, copying the delivery-tag to the outgoing message.
 
 
 ## Implementing a Consumer
