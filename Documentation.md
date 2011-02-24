@@ -109,7 +109,7 @@ Consumers are objects which you register with a Channel object that are called e
 
 The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
 
-The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is Connection->select() - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
+The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is `Connection->select()` - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
 
 Consumer classes that receive messages should always implement the Consumer interface, but usually you should subclass the SimpleConsumer class instead.  Here's an example (again, this one's in the demos folder):
 
@@ -154,7 +154,7 @@ The RabbitMQ people have released an extension to the core AMQP 0.9.1 protocol t
     // Create a Message object
     $basicP = $chan->basic('publish', $publishParams, 'Content goes here.');
 
-    // Do this before sending the message, it sends the required amqp commans
+    // Do this before sending the message, it sends the required amqp commands
     // and starts numbering outgoing messages.
     $chan->setConfirmMode();
 
@@ -168,3 +168,4 @@ The RabbitMQ people have released an extension to the core AMQP 0.9.1 protocol t
     // invoke the select method to listen for responses
     $conn->select();
 
+As with Consumers, you use the `Channel->select()` function to listen for the publishing acks, these are delivered to the function that is given to `setPublishConfirmCallback()`.  Note that Amqphp can deal with publishing confirms and incoming Consumer methods at the same time, so if the above code was called from *inside the select loop* you wouldn't want to call `select()` (this would generate an error, and it's unnecessary).  The same select loop exit methods are available when listening for publish acks as exist for Consumers.
