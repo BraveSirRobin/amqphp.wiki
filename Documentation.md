@@ -114,9 +114,9 @@ This pseudo-code defines 3 methods and one class, in Amqp parlance these would b
 
 
 The Amqphp API is set up so that creating and sending messages to the broker follows a simple pattern:
-    $msg = $chan->$amqpClass($amqpMethod, array('method' => 'args'), "method payload");
+    $msg = $chan->$amqpClass($amqpMethod, array('p1' => 'p1 value'), "method payload");
     $resp = $chan->invoke($msg);
-The 2 steps are "create message" then "send message", if the message is *synchronous* (i.e. has a response type) then the response message is returned from the second step, in this example in `$resp`.  This means that in the above 2 lines of code, you have created a message, sent it to the broker and then waited for the response.  If the message that you create doesn't have a defined response (such as basic.publish) then Amqp doesn't wait for a response and nothing is returned.  Amqp messages can also have "parameters" (analogous to HTTP headers), each message type has it's own pre-defined set of parameters, and you provide these to Amqp as an associative array of parameter name / value pairs.
+The 2 steps are "create message" then "send message", if the message is *synchronous* (i.e. has a response type) then the response message is returned from the second step, in this example in `$resp`.  This means that in the above 2 lines of code, you have created a message, sent it to the broker and then waited for the response.  If the message that you create doesn't have a defined response (such as basic.publish) then Amqp doesn't wait for a response and nothing is returned.  Amqp messages can also have "parameters" (analogous to HTTP headers), each message type has it's own pre-defined set of parameters, you specify these in Amqphp by providing an associative array of name / value pairs when creating a message (i.e. the first line above has parameter p1 with value "p1 value").
 
 
 
