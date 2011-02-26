@@ -134,7 +134,7 @@ Consumers are objects which you register with a Channel object in order to recei
 8. Client -> Broker : "I want to stop recieving now."
 9. Broker -> Client : "OK, I won't send you any more messages"
 
-The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
+The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.
 
 The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is `Connection->select()` - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
 
