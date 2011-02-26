@@ -136,9 +136,9 @@ Consumers are objects which you register with a Channel object in order to recei
 
 The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.
 
-The Amqphp API provides methods to start and stop consumers, and a method for listening to messages.  The function that you call to listen out for messages is `Connection->select()` - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
+The Amqphp API provides methods to start and stop consumers, and a method for waiting for messages.  The function that you call to wait for messages is `Connection->select()` - this is named after the standard Unix system function of the same name, which is implemented more than once in PHP.  Once you've called `select()`, Amqphp will listen for incoming messages and deliver them as soon as they've arrived.
 
-Consumer classes that receive messages should always implement the Consumer interface, but usually you should subclass the SimpleConsumer class instead.  Here's an example (again, this one's in the demos folder):
+Consumer objects that receive messages implement the `Consumer` interface, but usually you should subclass the `SimpleConsumer` class instead.  Here's an example (again, this one's in the demos folder):
 
     class DemoConsumer extends amqp\SimpleConsumer
     {
@@ -157,7 +157,7 @@ Consumer classes that receive messages should always implement the Consumer inte
 
 Pretty basic really!  There are other callbacks available for different parts of the lifecycle, the most important one is `handleDelivery()` which is called when a message is received.  You respond to the message by retuning one or more response codes - these instruct the Channel object to respond to the message in one or more ways.  You can also send other Amqp messages from inside the `handleDelivery()` method (perhaps a basic.publish as part of a RPC type messaging pattern), you should use the Channel object in the second argument.
 
-Amqphp also provides several methods of escaping from the select loop (in case you don't want to loop for ever, perhaps inside a web server).  There are timeout, callback and logic-based exit strategies available, these are listed and explained in the [demo consumer script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-consumer.php)
+Amqphp also provides several methods of escaping from the `Connection->select()` call (in case you don't want to loop for ever, perhaps inside a web server).  There are timeout, callback and logic-based exit strategies available, these are listed and explained in the [demo consumer script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-consumer.php)
 
 ## Publishing Confirms
 The RabbitMQ people have released an extension to the core AMQP 0.9.1 protocol to support [publishing confirmation messages](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/).  Amqphp supports these via. the use of a special callback function:
