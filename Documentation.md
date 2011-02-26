@@ -122,7 +122,7 @@ The 2 steps are "create message" then "send message", if the message is *synchro
 
 
 ## Implementing a Consumer
-Consumers are objects which you register with a Channel object that are called each time the Amqp broker sends you a message.  A good way to understand what's happening here is to look at how the Amqp protocol begins and stops consume sessions:
+Consumers are objects which you register with a Channel object in order to receive messages using the Amqp basic.consume command.  A good way to understand what's happening here is to look at how the Amqp protocol begins and stops consume sessions:
 
 1. Client -> Broker : "Hi, I'd like to receive messages from Queue XXX"
 2. Broker -> Client : "Okay, get ready!"
