@@ -130,7 +130,9 @@ Consumers are objects which you register with a Channel object in order to recei
 4. Client -> Broker : "Acknowledge that one"
 5. Broker -> Client : "Here's message def456"
 6. Client -> Broker : "Reject that one"
-7. Client -> Broker : "I want to stop recieving now."
+7. **repeat deliver / ack seuqnce, possibly forever**
+8. Client -> Broker : "I want to stop recieving now."
+9. Broker -> Client : "OK, I won't send you any more messages"
 
 The client is expected to listen for messages that come from the broker, and then acknowledge (ack) or reject them.  If you're used to the plain old HTTP web world where everything comes in request/response pairs this looks quite different.
 
