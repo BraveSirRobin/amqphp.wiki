@@ -96,6 +96,21 @@ Amqp defines 2 ways of receiving messages from a broker, the simplest of these i
 The basic.get command has 2 possible response messages, a 'get-ok' response means that there was a message available on the target queue (this is included in the response), the get-empty means "there are no messages at this time".  Normally, you would also either ack or reject the message by sending basic.get or basic.ack, copying the delivery-tag to the outgoing message.  There's a [simple demo script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-get-command.php) in the repos.
 
 
+## AMQP 0.9.1 and the Amqphp API
+Amqp is a wire level messaging protocol that sits at the same level in the "conceptual network layering model" (i.e. OSI) as HTTP - it sits on top of the **TCP protocol**.  TCP is a fully asynchronous communications channel (i.e. boths sides can read and write at the same time) - this is something that HTTP doesn't take full advantage of, as the protocol itself (HTTP) states that you have to disconnect after the initial "request" is completed (i.e. the document has been delivered).  HTTP presents a very simple messaging model to work with in programs, it leads to the "request response" model that is so prevalent in the web, but it can be limiting and inefficient if you need to build distributed systems that implement complex messaging patterns.
+
+Enter Amqp, a protocol that takes more advantage of the *stateful*, and *bi-directional* aspects of TCP.  This protocol doesn't want to disconnect the underlying TCP protocol as regularly as HTTP (which can make it more efficient) and expects client programs to read and write to the network connection in more complex sequences than HTTP.
+
+The Amqp 0.9.1 protocol specifies two "roles", broker and client in an analogous way that HTTP defines the roles "client" and "server".  All communication in Amqp goes *via. the broker*; think of the broker as a *message intermediary*, clients write messages to the broker and clients read messages from the broker, sometimes clients can both read and write messages.  There are many possible messaging patterns with Amqp; I suppose that most users of Amqphp (i.e. PHP programmers) will be used to working with HTTP and web stuff, so my advise to this audience is to try and forget the client / server model of HTTP and focus more in the direction of the unlimited possibilities of TCP.
+
+The Amqphp API is set up so that creating and sending messages to the broker follows a simple pattern:
+    $msg = $chan->$amqpClass($amqpMethod, array('method' => 'args'), "method payload");
+    $resp = $chan->invoke($msg);
+
+
+
+
+
 ## Implementing a Consumer
 Consumers are objects which you register with a Channel object that are called each time the Amqp broker sends you a message.  A good way to understand what's happening here is to look at how the Amqp protocol begins and stops consume sessions:
 
