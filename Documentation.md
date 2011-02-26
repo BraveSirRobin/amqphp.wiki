@@ -101,7 +101,17 @@ Amqp is a wire level messaging protocol that sits at the same level in the "conc
 
 Enter Amqp, a protocol that takes more advantage of the *stateful*, and *bi-directional* aspects of TCP.  This protocol doesn't want to disconnect the underlying TCP protocol as regularly as HTTP (which can make it more efficient) and expects client programs to read and write to the network connection in more complex sequences than HTTP.
 
-The Amqp 0.9.1 protocol specifies two "roles", broker and client in an analogous way that HTTP defines the roles "client" and "server".  All communication in Amqp goes *via. the broker*; think of the broker as a *message intermediary*, clients write messages to the broker and clients read messages from the broker, sometimes clients can both read and write messages.  There are many possible messaging patterns with Amqp; I suppose that most users of Amqphp (i.e. PHP programmers) will be used to working with HTTP and web stuff, so my advise to this audience is to try and forget the client / server model of HTTP and focus more in the direction of the unlimited possibilities of TCP.
+The Amqp 0.9.1 protocol specifies two "roles", broker and client in an analogous way that HTTP defines the roles "client" and "server".  All communication in Amqp goes *via. the broker*; think of the broker as a *message intermediary*, clients write messages to the broker and clients read messages from the broker, sometimes clients can both read and write messages.  Amqp defines lots of different types of messages, each of these types means a different thing, some messages are defined as having a *response message type*, some have no response message (i.e. they are one-directional), some "carry content".  Messages that are said to be "synchronous" are ones that have a *response message type*, for instance the message of type "declare a queue" has a response message of "queue declared OK" so that the client knows the "command" was successful.  Amqp messages are arranged in to a hierarchy whereby each message has a name and a class - the class groups the message types together and names are unique within each class.  You could easily represent this hierarchy in an XML document:
+    <?xml version="1.0">
+    <methods>
+        <class name="foo">
+            <method name="bar"/>
+            <method name="baz"/>
+            <method name="bat"/>
+        </class>
+    </method>
+This pseudo-code defines 3 methods and one class, in Amqp parlance these would be foo.bar, foo.baz, foo.bat.  Of course, it's no coincidence that I used an XML example, the main Amqp 0.9.1 spec is also [defined in XML](http://wiki.amqp.org/chatter:amqp-0-9-1-xml)
+
 
 The Amqphp API is set up so that creating and sending messages to the broker follows a simple pattern:
     $msg = $chan->$amqpClass($amqpMethod, array('method' => 'args'), "method payload");
