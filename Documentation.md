@@ -110,7 +110,7 @@ The Amqp 0.9.1 protocol specifies two *roles*, **broker** and **client**, in an 
             <method name="bat"/>
         </class>
     </method>
-This pseudo-code defines 3 methods and one class, in Amqp parlance these would be foo.bar, foo.baz, foo.bat.  Of course, it's no coincidence that I used an XML example, the main Amqp 0.9.1 spec is also [defined in XML](http://wiki.amqp.org/chatter:amqp-0-9-1-xml).
+This pseudo-code defines 3 methods and one class, in Amqp parlance these would be foo.bar, foo.baz, foo.bat.  Of course, it's no coincidence that I used an XML example, the main Amqp 0.9.1 message type spec is also [defined in XML](http://wiki.amqp.org/chatter:amqp-0-9-1-xml).
 
 
 The Amqphp API is set up so that creating and sending messages to the broker follows a simple pattern:
