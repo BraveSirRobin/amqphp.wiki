@@ -29,6 +29,6 @@ After
 The third parameter is a microseconds figure (1 millionth of a second).
 
 
-# Future Version / API changes
+## Future Version / API changes
 
 The good news is that I don't expect there to be any more API changes before the 1.0 release.  The only reason I can see for more API changes now are unexpected issues or new Amqp / RabbitMQ features.
