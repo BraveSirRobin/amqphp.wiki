@@ -159,7 +159,7 @@ Pretty basic really!  There are other callbacks available for different parts of
 
 Amqphp also provides several methods of escaping from the `Connection->select()` call (in case you don't want to loop for ever, perhaps inside a web server).  There are timeout, callback and logic-based exit strategies available, these are listed and explained in the [demo consumer script](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-consumer.php)
 
-## Multiple consumers.
+## Multiple consumers
 As of version 0.9. Amqphp can consume messages from more than one broker at the same time, in order to support this, a new API component has been introduced: `\amqphp\EventLoop`.  A single `EventLoop` can contain many `Connection`s, each of these can have it's own exit strategy.  You call `EventLoop->select();` in order to start listening, connections that stop listening are removed during the loop, and when there are no listening consumers left the `select()` call returns.  There is a [demo consumer](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-multi-consumer.php) and a [demo producer](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-multi-producer.php) script in the demos directory, consult these for more info on how to use the `EventLoop`.
 
 ## Publishing Confirms
