@@ -1,6 +1,6 @@
 # SSL Configuration
 
-Amqphp supports SSL with client certificates and peer verification via. the PHP streams API [[http://www.php.net/streams]].  This means that you have to use the StreamSocket socket handler, you do this by passing the correct parameters to the Connection constructor.  If you have to set up your own SSL certificates, follow the guide on the RabbitMQ site [[http://www.rabbitmq.com/ssl.html]], then you need to set up the certificates for PHP:
+Amqphp supports SSL with client certificates and peer verification via. the PHP streams API ([[http://www.php.net/streams]]).  This means that you have to use the StreamSocket socket handler, you do this by passing the correct parameters to the Connection constructor.  If you have to set up your own SSL certificates, follow the guide on the RabbitMQ site ([[http://www.rabbitmq.com/ssl.html]]), then you need to set up the certificates for PHP:
 
 ```bash
 # For the client cert
