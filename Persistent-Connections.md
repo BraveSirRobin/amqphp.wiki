@@ -37,3 +37,15 @@ With this method, the user must take responsibility to call `serialize()` and `u
     file_put_contents('cache.txt', serialize($conn));
 
 The same caveat regarding the use of the connection after serialization applies to this method as well.
+
+## What gets persisted?
+
+The following items are, or can be placed in to the PConnection cache:
+
+ * Connections - obviously, these are the PConnection objects.
+ * Channels.  When you call `PConnection->openChannel()` you get back an instance of `PChannel`, unless you specifically close this channel before the end of the request, this will be written to cache, and therefore automatically available to use in the next request.
+ * Consumers.  If you start a consumer on a channel, and the consumer implements the `\Serializable` interface, and you don't remove this consumer before the end of the request, the consumer will be persisted along with the PConnection and PChannel, therefore the consumer will still be present in the next request when you call `new PConnection` or `unserialize($serialized)`.
+ * Method objects, i.e. instances of `\amqphp\wire\Method`.  Because of the multi-channel / multiplexing nature of the Amqp protocol, it's possible for there to be incomplete or undelivered messages at the point that a PConnection is serialized, in this case these Methods are serialized so that they are available during the next request.
+ * Reader objects, i.e. instances of `\amqphp\wire\Reader`.  Sometimes, a single incoming Amqp message is split over 2 calls to the underlying `read()` function, therefore we have to store the incomplete message so that it's available to be *"finished"* the next time `read()` gets called.  If there's an incomplete message inside the PConnection when it gets serialized, this is persisted so that it's available the next time round.
+
+All of these components are serialized, if required, when you call `serialize($conn)` or `$conn->sleep()`, the implementation automatically detects elements which need saving, regardless of the persistence mode you're using.
