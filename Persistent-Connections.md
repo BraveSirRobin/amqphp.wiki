@@ -2,6 +2,21 @@
 
 Persistent connection support was introduced after version 0.9.0 in response to a request from the RabbitMQ mailing list.  The idea of and motivation for persistent Amqp connections is basically the same as for persistent database connections, for example by using `mysql_pconnect`.  By using the `STREAM_CLIENT_PERSISTENT` flag in the [stream socket connect](http://www.php.net/stream_socket_client) function you can set up a connection that doesn't close once the *current web request* completes, therefore you avoid the deconnection / reconnection overhead.  Amqphp's persistence extension allows you to persist the state of an open amqp connection, including any open channels and consumers, and the reinstate all of these objects from cache on subsequent requests.
 
-At the time of writing (28th July, 2011) this extension is still of beta quality, but is ready for active testing as I don't expect the API to change much, if at all.
+Amqphp has 2 different persistence methods, these use the same underlying implementation, but are targeted at different use cases and require a slightly different implementation.  I'll outline these 2 methods next.
 
-The Persistence API is designed to, as much as possible, be a drop-in replacement for the regular API by providing persistent sub-classes of amqphp\Connection and amqphp\Channel.  There is a basic Persistence 'helper' implementation (using file and APC cache), but this is optional, the user can chose either to directly persist the connection metadata themselves, or to have this happen automatically.  In the first case, the user must call `serialize` on any connections to be re-used, and in the latter case the user must call a `sleep()` method on the PConnection object in order to trigger the connection data to be saved.  When a manually persisted PConnection is unserialized (with `unserialize`) the underlying TCP connection is automatically re-opened; for an automatically persisted connection the user simply re-creates the PConnection with `new PConnection` every time, code in the connect() method will unserialize the connection metadata, recreating any channels and consumers which were previously created.
+
+# Automatic Persistence
+
+Automatic persistence is the easiest method to implement, in fact in most cases I expect this is what people will use.  With this method, you have to specify a persistence helper implementation and the API makes connecting / reconnecting to the Amqp server "invisible".
+
+
+
+    // Connect / Reconnect
+    $conn = new pconn\PConnection($params);
+    $conn->connect();
+    $conn->setPersistenceHelperImpl('\\amqphp\\persistent\\FilePersistenceHelper');
+    // ...Use $conn in some way
+    $conn->sleep();
+
+
+Notice how, in this method, you always create a new PConnection object, the logic required to detect and re-use existing connections is hidden inside the connect() method.  The connection metadata is written the cache when you call `$conn->sleep()`, so the user needs to make sure this gets called exactly once in every web request.  Similarly, the user needs to make sure that the connection isn't used after the call to `sleep()`, otherwise the *next* request which uses this connection may experience issues.
