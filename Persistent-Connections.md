@@ -18,7 +18,7 @@ Automatic persistence is the easiest method to implement, in fact in most cases 
     $conn->sleep();
 
 
-Notice how, in this method, you always create a new PConnection object, the logic required to detect and re-use existing connections is hidden inside the connect() method.  The connection metadata is written the cache when you call `$conn->sleep()`, so the user needs to make sure this gets called exactly once in every web request.  Similarly, the user needs to make sure that the connection isn't used after the call to `sleep()`, otherwise the *next* request which uses this connection may experience issues.
+Notice how, in this method, you always create a new PConnection object, the logic required to detect and re-use existing connections is hidden inside the connect() method.  The connection metadata is written to cache when you call `$conn->sleep()`, so the user needs to make sure this gets called exactly once in every web request.  Similarly, the user needs to make sure that the connection isn't used after the call to `sleep()`, otherwise the *next* request which uses this connection may experience issues.
 
 ## Manual Persistence
 
