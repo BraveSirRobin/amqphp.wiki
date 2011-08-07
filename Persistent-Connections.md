@@ -72,7 +72,8 @@ The most immediate and important note here regards the use of the Manual Persist
     $fileName = 'cache-' . getmypid() . '.txt';
     file_put_contents($fileName, serialize($conn));
 
-Notice how the current process ID is included in the file name, without this process B will pick up the cache from process A, assume that this applies to process A and trigger errors.
+Notice how the current process ID is included in the file name, without this process B will pick up the cache from process A, assume that this applies to process A and trigger errors.  The same thing applies to Automatic persistence mode, but the built-in handlers (File and APC based) do this for you.
+
 
 
 ### Automatic Persistence still requires code to handle re hydrated connections
