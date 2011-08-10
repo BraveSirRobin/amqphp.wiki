@@ -13,7 +13,7 @@ First you need to generate the Amqp protocol bindings, there's a PHP script to d
 
 `mv gencode ../`
 
-You should now be able to run one of the test scripts, from the CLI it's probably best to run tests/forker.php - you can  manipulate the RabbitMQ connection parameters and the number of Proudcers / Consumers in the forker.xml config file.
+You should now be able to run one of the test scripts, from the CLI it's probably best to run tests/forker.php - you can  manipulate the RabbitMQ connection parameters and the number of Producers / Consumers in the forker.xml config file.
 
 ## A Simple producer
 Here's the minimum amount of code you need to send a message to a pre-existing message queue (Note that this file is [in the Github repo](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-producer.php)):
