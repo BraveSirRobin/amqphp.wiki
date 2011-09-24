@@ -45,14 +45,13 @@ component
 
 Basic  configuration  is  done  by  passing  an  assoc  array  to  the
 contructor,   the  broker   connection  is   established   by  calling
-`connect()`, and  torn down  by calling `shutdown()`.   The `shutdown`
-method runs  the Amqp protocol  shutdown sequence and then  closes the
-underlying TCP connection
+`connect()`, and torn down  by calling `shutdown()`.  The `shutdown()`
+method closed the Amqp connection and the underlying TCP connection.
 
     $conn = new \amqphp\Connection ($connectionParams); // object is configured
     $conn->connect(); // connect to broker
     // .. $conn is connected, do work, then ..
-    $conn->shutdown();
+    $conn->shutdown(); // You're now disconnected from the broker
 
 
 ### \amqphp\Channel
