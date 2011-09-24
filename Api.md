@@ -35,4 +35,46 @@ using namespaces (the root namespace is \amqphp)
 
 ## Basic API uage.
 
-### `\amqphp\Connection`
+Basic  setup and  common methods,  please  see the  section below  for
+details  on  how  to  avoid  boilerplate code  by  using  the  Factory
+component
+
+
+
+### \amqphp\Connection
+
+Basic  configuration  is  done  by  passing  an  assoc  array  to  the
+contructor,   the  broker   connection  is   established   by  calling
+`connect()`, and  torn down  by calling `shutdown()`.   The `shutdown`
+method runs  the Amqp protocol  shutdown sequence and then  closes the
+underlying TCP connection
+
+    $conn = new \amqphp\Connection ($connectionParams); // object is configured
+    $conn->connect(); // connect to broker
+    // .. $conn is connected, do work, then ..
+    $conn->shutdown();
+
+
+### \amqphp\Channel
+
+Channels  are  created  by  calling  `openChannel()`  on  a  connected
+`\amqphp\Connection` object.  Most  communication with the broker goes
+via. the Channel, the basic call sequence is this:
+
+    $chan = $conn->openChannel(); // Opens new Amqp channel on $conn connection
+    $method = $conn->queue('declare', array('queue-name' => 'my-queue'));
+    $response = $chan->invoke($method);
+
+
+The 2  main uses of Channel  objects are to create  and send messages,
+the second and third lines of this example do this.  The Channel class
+defines an  `__call` *magic  method*, and this  acts as a  factory for
+creating messages, the basic usage pattern this this:
+
+    $response = $conn->$class($method, array(/* assoc args */));
+
+Allowable values for  `$class` and `$method` are defined  by the [Amqp
+protcol
+definition](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml) and
+are *imported*  in to  Amqphp when you  build the project  using Phing
+(see section on the Concepts page for details of code generation).
