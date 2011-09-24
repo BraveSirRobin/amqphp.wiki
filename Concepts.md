@@ -65,3 +65,5 @@ defined in the  XML spec), each message type  has it's own pre-defined
 set of  parameters, you  specify these in  **Amqphp** by  providing an
 associative array of name /  value pairs when creating a message (i.e.
 the first line above has parameter p1 with value "p1 value").
+
+[Next.](Sending)
