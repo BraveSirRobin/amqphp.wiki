@@ -1,6 +1,6 @@
 # Chapter 1 - Amqp concepts
 
-This chapter has  a breif introduction to Amqp  and other introductory
+This chapter has  a brief introduction to Amqp  and other introductory
 material
 
 
@@ -10,7 +10,7 @@ the "conceptual network  layering model" (i.e. OSI) as  HTTP - it sits
 on  top  of  the  **TCP  protocol**.   TCP  is  a  fully  asynchronous
 communications channel between 2 *peers*, protocols that sit on top of
 TCP define which side gets  to read and write under what circumstances
-and a what time in order  to prevent choas.  The Amqp protocol defines
+and a what time in order  to prevent chaos.  The Amqp protocol defines
 a  set   of  commands  and  messages  that   go  between  *consumers*,
 *producers*,  and *brokers*.   RabbitMQ  is a  broker  (and there  are
 others), while  consumers and  producers are both  "clients", although
@@ -27,11 +27,11 @@ messages which the consumer processes are sent by the broker, there is
 no  *direct*  connection between  producers  and  consumers.  An  Amqp
 producer application would connect to  a broker and send messages, but
 the protocol doesn't  require the broker to acknowledge  or respond to
-these messages.  In some cases  the broker will respond, this behavior
+these messages.  In some cases  the broker will respond, this behaviour
 can be  switched on by setting particular  messages parameters.  Thus,
 the  Amqp  broker queues  messages  that  are  sent by  producers  and
 delivers  these to  consumers.  The  Amqp protocol  defines  both "run
-time" messaging semnatics and "broker configuration commands", and the
+time" messaging semantics and "broker configuration commands", and the
 **Amqphp** library exposes all Amqp messages.
 
 
