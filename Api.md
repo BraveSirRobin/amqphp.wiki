@@ -31,3 +31,8 @@ using namespaces (the root namespace is \amqphp)
     incoming messages.  The  basic behaviour is to block  and wait for
     incoming messages  indefinitely, this behaviour can  be tweaked by
     setting an *exit strategy*
+
+
+## Basic API uage.
+
+### `\amqphp\Connection`
