@@ -24,12 +24,12 @@ autoload classes, use the latter if you don't.
 
 ## User Manual
 
-  # [Amqp concepts](Concepts)
-  # [Sending messages](Sending)
-  # [A simple message reader](Receiving)
-  # [Consuming messages](Consuming)
-  # [RabbitMQ extensions](RabbitExtensions)
-  # [Persistent connections](PConnections)
+# [Amqp concepts](Concepts)
+# [Sending messages](Sending)
+# [A simple message reader](Receiving)
+# [Consuming messages](Consuming)
+# [RabbitMQ extensions](RabbitExtensions)
+# [Persistent connections](PConnections)
 
 ## A Simple producer
 Here's the  minimum amount  of code you  need to  send a message  to a
