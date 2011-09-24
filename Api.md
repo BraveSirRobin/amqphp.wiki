@@ -121,3 +121,8 @@ message and you need to know what type it is:
     printf("You've got a %s.%s message (%d.%d)",
         $c->getSpecName(), $m->getSpecName(),
         $c->getSpecIndex(), $m->getspecIndex());
+
+
+[Previous Chapter: Amqp Concepts](Concepts)
+
+[Next Chapter: Sending Messages](Sending)
