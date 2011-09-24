@@ -60,16 +60,16 @@ Channels  are  created  by  calling `Connection->openChannel()`  on  a
 connected  `\amqphp\Connection`  object.   Channels  are  assigned  an
 identification  number by  the  broker,  you can  get  this number  by
 calling `Channel->getChanId()` and you  can access Channels from their
-containing  Connection   by  calling  `Connection->getChannel()`  Most
-communication with  the broker goes  via. the Channel, the  basic call
-sequence is this:
+containing  Connection  by  calling  `Connection->getChannel($chanId)`
+Most communication  with the broker  goes via. the Channel,  the basic
+call sequence is this:
 
     $chan = $conn->openChannel(); // Opens new Amqp channel on $conn connection
     $method = $conn->queue('declare', array('queue-name' => 'my-queue'));
     $response = $chan->invoke($method);
 
 
-The 2  main uses of Channel  objects are to create  and send messages,
+The two main uses of Channel  objects are to create and send messages,
 the second and third lines of this example do this.  The Channel class
 defines an  `__call` *magic  method*, and this  acts as a  factory for
 creating messages, the basic usage pattern this this:
@@ -85,15 +85,18 @@ are *imported*  in to  Amqphp when you  build the project  using Phing
 Sometimes,  the broker  can  send messages  to  a particular  channel,
 outside the scope  of a request/response pair (as  outline above), for
 example  rejected messages  are  returned to  the  sender.  To  handle
-these, you can create an instance of `amqphp\ChannelEventHandler`.
+these, you can create  an instance of `amqphp\ChannelEventHandler` and
+pass  this  to   `Channel->setEventHandler()`,  this  object  will  be
+notified when these messages arrive.
 
 
 ### \amqphp\Method
 
 This class represents Amqp messages, whether incoming or outgoing.  To
-create  a message  to send  to a  broker, use  a Channel  object  as a
-factory, incoming messages are converted  in to Method classes for you
-by **Amqphp**.  To set and get message fields and message content:
+create an  outgoing messages,  use a Channel  object as a  factory (as
+outlined above), incoming messages  are converted in to Method classes
+for  you by **Amqphp**.   To set  and get  message fields  and message
+content:
 
     $method->setField($field, $value); // Set $field to $value
     $method->getField($field); // Return $field
@@ -103,3 +106,18 @@ by **Amqphp**.  To set and get message fields and message content:
 
 If you  try and set  a value on  an incoming message,  **Amqphp** will
 raise an E_USER_WARNING error.
+
+
+## Generated code
+
+As previously  mentioned **Amqphp**  requires generated code,  this is
+created   with   an  Xsl   style   sheet   and   [the  Amqp   protocol
+definition](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml).
+The only  time you  may need  to deal with  this is  if you  receive a
+message and you need to know what type it is:
+
+    $c = $method->classProto();
+    $m = $method->getMethodProto();
+    printf("You've got a %s.%s message (%d.%d)",
+        $c->getSpecName(), $m->getSpecName(),
+        $c->getSpecIndex(), $m->getspecIndex());
