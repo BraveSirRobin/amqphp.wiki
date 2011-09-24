@@ -1,6 +1,7 @@
 # AMQPHP User Documentation
 
 ## Introduction
+
 AMQPHP is  an Amqp implementation written  in pure PHP  (the clue's in
 the  name!).   AMQPHP  is  written  using namespaces  (PHP  5.3+)  and
 features an XSLT based  code generation system.  Using code generation
@@ -12,6 +13,7 @@ client certificates and peer-verification.
 
 
 ## Getting Started.
+
 Amqphp  must   be  built   using  the  standard   PHP  build   tool  -
 [Phing.](http://phing.info/) If you don't  want to use Phing, download
 one of the tagged releases from Gitbub, these always include pre-built
@@ -19,6 +21,15 @@ sources.  There are 2 varieties of  build - *CPF* i.e. Class Per File,
 and *NSPF*  i.e. Namespace per  file.  Use the  former if you  need to
 autoload classes, use the latter if you don't.
 
+
+## User Manual
+
+  * 1. (Amqp concepts)[Concepts]
+  * 2. (Sending messages)[Sending]
+  * 3. (A simple message reader)[Receiving]
+  * 4. (Consuming messages)[Consuming]
+  * 5. (RabbitMQ extensions)[RabbitExtensions]
+  * 6. (Persistent connections)[PConnections]
 
 ## A Simple producer
 Here's the  minimum amount  of code you  need to  send a message  to a
