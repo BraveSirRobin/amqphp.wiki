@@ -39,7 +39,7 @@ Amqp  *protocol  messages*  (i.e.   "run time  messages"  and  "broker
 configuration     commands")     are     defined    in     an     [XML
 document](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml),
 these *protocol messages* are grouped in to *classes*, so when talking
-about  Amqp   messages  I   usually  refer  to   <class>.<method>  e.g
+about  Amqp   messages  I   usually  refer  to   (class).(method)  e.g
 queue.declare.  **Amqphp** uses this document to generate parts of the
 protocol implementation --this is  the reason for using Phing-- unless
 you build  the library by running  the code generator  against the XML
@@ -62,6 +62,6 @@ corresponding response  message from the  broker (this is  returned in
 $resp), otherwise it returns immediately (as for basic.publish).  Amqp
 messages can also have  "parameters" (analogous to HTTP headers), each
 message type has  it's own pre-defined set of  parameters, you specify
-these  in **Amqphp** by  providing an  associative array  of name  / value
+these in **Amqphp** by providing  an associative array of name / value
 pairs  when  creating  a  message  (i.e.  the  first  line  above  has
 parameter p1 with value "p1 value").
