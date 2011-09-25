@@ -22,3 +22,10 @@ specify   the  message  content   as  the   third  parameter   to  the
         'exchange' => 'my-ex');
     $message = $chan->basic('publish', $params, '..message content..');
     $chan->invoke($message);
+
+
+
+
+[Previous Chapter : API Overview](Api)
+
+[Next Chapter : A simple consumer](Receiving)

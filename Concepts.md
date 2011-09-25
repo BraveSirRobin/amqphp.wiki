@@ -67,3 +67,5 @@ associative array of name /  value pairs when creating a message (i.e.
 the first line above has parameter p1 with value "p1 value").
 
 [Next Chapter: Api Overview](Api)
+
+[Documentation home](Documentation)
