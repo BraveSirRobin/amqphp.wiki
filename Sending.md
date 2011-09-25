@@ -15,13 +15,13 @@ specify   the  message  content   as  the   third  parameter   to  the
 `\amqphp\Channel` factory:
 
 ```php
-    // $chan is an \amqphp\Channel object
-    $params = array('content-type' => 'text/plain',
-        'content-encoding' => 'UTF-8',
-        'routing-key' => 'my-rk',
-        'exchange' => 'my-ex');
-    $message = $chan->basic('publish', $params, '..message content..');
-    $chan->invoke($message);
+// $chan is an \amqphp\Channel object
+$params = array('content-type' => 'text/plain',
+    'content-encoding' => 'UTF-8',
+    'routing-key' => 'my-rk',
+    'exchange' => 'my-ex');
+$message = $chan->basic('publish', $params, '..message content..');
+$chan->invoke($message);
 ```
 
 By default, Amqp  messages are one-way, you send  messages at will and
