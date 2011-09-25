@@ -16,7 +16,7 @@ using namespaces (the root namespace is \amqphp)
     PHP `__call` method  as a factory for creating  Amqp messages, and
     has an `invoke` method that sends messages to the broker.
   * `\amqphp\Factory`.   A   helper  class   which  can  be   used  to
-    externalise  broker and client  configuration.
+    externalise  broker and client  configuration using XML files.
   * `\amqphp\Method`.  An object that  contains a single Amqp message,
     whether incoming (received from broker) or outgoing (to be sent to
     broker).
@@ -108,7 +108,33 @@ you  pass  in  the second  argument  is  a  shorthand way  of  calling
 `setField()` for each pair.  If you try and set a value on an incoming
 message, **Amqphp**  will raise an E_USER_WARNING  error.  You'll also
 get a warning if  you try to set an invalid parameter,  or if you pass
-an invalid parameter value.
+an  invalid  parameter value.   There's  more  documentation on  [Amqp
+methods](http://www.rabbitmq.com/amqp-0-9-1-reference.html)   on   the
+RabbitMQ site (note: ignore the connection class on this page!)
+
+
+
+### \amqphp\Factory
+
+Using this class is optional,  but recommended.  There are 2 basic use
+cases -  creating **Amqphp** connections, channels  and consumers, and
+invoking sequences of amqp methods, I'll address these individually:
+
+
+#### Invoke method sequences.
+See                                                               [this
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/broker-common-setup.xml),
+part of  the **Amqphp**  demos.  This file  defines an exchange  and a
+queue, and then establishes a  binding between the 2.  Recall that all
+Amqp  broker configuration is  done with  protocol commands  by client
+applications, this means that for complex, real world scenarios you're
+likely to need  lots of different commands.  That is  the use case for
+this  feature,  to  externalise  this configuration,  you  can  invoke
+sequences such as the example like this:
+
+    $fact = new \amqphp\Factory('my-methods.xml');
+    $responses = $fact->run($chan); // $chan is an open \amqphp\Channel on which all methods will be run.
+
 
 
 ## Generated code
