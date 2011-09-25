@@ -1,6 +1,8 @@
 # Chapter 5 - Consuming messages
 
 
+## Introduction
+
 The previous chapter showed one  way of receiving messages in Amqp, by
 using  the basic.get  command.   Whilst this  is  convenient it's  not
 particularly efficient, because the server  has to wait for clients to
@@ -30,11 +32,12 @@ pseudo-code for a very simple event loop
 
 The key thing to note about the  event loop is that by default it will
 block forever,  so if  you're consuming messages  on a web  server you
-need to be careful that this doesn't happen.
+need  to be  careful that  this doesn't  happen.  **Amqphp**  uses the
+notion of an "Exit Strategy" to control ways of exiting the loop.
 
 
 
-## Basic consumer setup and operation
+## Basic consumer lifecycle
 
 In order to consume,  you need a class which acts as  an end point for
 deliveries, this  must be an instance of  `\amqphp\Consumer`.  You add
@@ -51,7 +54,7 @@ EventLoop,  doing so  will  trigger **Amqphp**  to  start the  consume
 session  on the broker.   One of  the `\amqphp\Consumer`  functions is
 `getConsumeMethod()` - this must return a assoc array of basic.consume
 properties, **Amqphp**  calls this  during the consume  setup sequence
-and pass these  to the broker, so you  can customise the basic.consume
+and passes these to the broker, so you can customise the basic.consume
 parameters on a per-consumer basis
 
 It's  worth  noting  at this  point  that  the  API usage  pattern  is
@@ -77,9 +80,30 @@ return any of the following values:
   * \amqphp\CONSUMER_CANCEL - this const is a signal to the Channel to
     respond with basic.cancel (no-wait=false)
 
+The CONSUMER_CANCEL  const tells  **Amqphp** to send  the basic.cancel
+message - this  stops a single consumer.  Note  that this only cancels
+the  consume *session*  for that  one consumer,  other  consumers will
+continue receiving  messages.  Once again,  this behaviour is  not the
+same as the standard **Amqphp** API behaviour.
 
 
-There's a [complete example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-multi-consumer.php) of how to consume messages in the **Amqphp** demos folder.
+There's                           a                          [complete
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-multi-consumer.php)
+of how to consume messages in the **Amqphp** demos folder.
+
+
+
+## Exit strategies.
+
+Exit strategies are **Amqphp's** way  of making it easier to work with
+event loops, these  are nothing to do with  the Amqp protocol, they're
+purely a part of the Amqphp API.  The basic idea here is that, in many
+cases, you don't want to sit  in an event loop indefinitely, you often
+want to exit the loop, either under a certain set of circumstances, or
+after a given period has elapsed.
+
+
+
 
 
 
