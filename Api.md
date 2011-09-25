@@ -21,23 +21,22 @@ using namespaces (the root namespace is \amqphp)
     means of externalising this configuration.
   * `\amqphp\Method`.  An object that  contains a single Amqp message,
     whether incoming (received from broker) or outgoing (to be sent to
-    broker).   A  pretty  simple  class  with getField  /  setField  /
-    getContent / setContent being the most commonly used functions.
+    broker).
   * `\amqphp\Consumer`.   An interface that  defines operations  for a
     consumer callback  class.  Objects of  this interface are  the end
     point   for  messages   that  are   delivered  to   Amqp  consumer
-    application.
+    applications.
   * `\amqphp\EventLoop`.  Implements consumer routines that listen for
     incoming messages.  The  basic behaviour is to block  and wait for
-    incoming messages  indefinitely, this behaviour can  be tweaked by
-    setting an *exit strategy*
-
+    incoming  messages indefinitely  (asynchronously, using  a *select
+    loop*),  this  behaviour  can  be  tweaked  by  setting  an  *exit
+    strategy*
+    
 
 ## Basic API usage.
 
-Basic  setup and  common methods,  please  see the  section below  for
-details  on  how  to  avoid  boilerplate code  by  using  the  Factory
-component
+This  section introduces  the  high level  **Amqphp** components  that
+you'll use most often.
 
 
 
@@ -95,8 +94,10 @@ notified when these messages arrive.
 This class represents Amqp messages, whether incoming or outgoing.  To
 create an  outgoing messages,  use a Channel  object as a  factory (as
 outlined above), incoming messages  are converted in to Method classes
-for  you by **Amqphp**.   To set  and get  message fields  and message
-content:
+for  you by  **Amqphp**.  The  Amqp protocol  defines a  set  of valid
+method  types, each  method  can contain  a  set of  parameters and  a
+message  body; the  protocol also  defines the  name and  type  of the
+parameters and whether the method can carry content.
 
     $method->setField($field, $value); // Set $field to $value
     $method->getField($field); // Return $field
@@ -104,8 +105,12 @@ content:
     $method->setContent($content); // Set message content
     $content = $method->getContent(); // Get message content
 
-If you  try and set  a value on  an incoming message,  **Amqphp** will
-raise an E_USER_WARNING error.
+When you  create a method using  the Channel factory,  the assoc array
+you  pass  in  the second  argument  is  a  shorthand way  of  calling
+`setField()` for each pair.  If you try and set a value on an incoming
+message, **Amqphp**  will raise an E_USER_WARNING  error.  You'll also
+get a warning if  you try to set an invalid parameter,  or if you pass
+an invalid parameter value.
 
 
 ## Generated code

@@ -32,6 +32,9 @@ autoload classes, use the latter if you don't.
 6. [RabbitMQ extensions](RabbitExtensions)
 7. [Persistent connections](PConnections)
 
+
+(all content below this point is deprecated)
+
 ## A Simple producer
 Here's the  minimum amount  of code you  need to  send a message  to a
 pre-existing  message queue  (Note that  this file  is [in  the Github
