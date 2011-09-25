@@ -1,4 +1,4 @@
-# Chapter 2 - Sending messages.
+# Chapter 3 - Sending messages.
 
 Amqp applications that send  messages are called "producers", although
 a single application can both produce and consume messages at the same
@@ -28,4 +28,6 @@ specify   the  message  content   as  the   third  parameter   to  the
 
 [Previous Chapter : API Overview](Api)
 
-[Next Chapter : A simple consumer](Receiving)
+[Next Chapter : A simple message reader](Receiving)
+
+[Documentation home](Documentation)

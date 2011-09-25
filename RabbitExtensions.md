@@ -8,3 +8,4 @@ these.
 
 [Next Chapter : Persistent connections](PConnections)
 
+[Documentation home](Documentation)

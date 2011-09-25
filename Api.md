@@ -1,4 +1,4 @@
-#Amqphp API overview
+# Chapter 2 - API overview
 
 This  section introduces  the  key API  components  of the  **Amqphp**
 library  and explains their  usage.  Note  that **Amqphp**  is written
@@ -216,3 +216,5 @@ message and you need to know what type it is:
 [Previous Chapter: Amqp Concepts](Concepts)
 
 [Next Chapter: Sending Messages](Sending)
+
+[Documentation home](Documentation)
