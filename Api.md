@@ -17,9 +17,9 @@ using namespaces (the root namespace is \amqphp)
     has an `invoke` method that sends messages to the broker.
   * `\amqphp\Factory`.   A   helper  class   which  can  be   used  to
     externalise  broker and client  configuration using XML files.
-  * `\amqphp\Method`.  An object that  contains a single Amqp message,
-    whether incoming (received from broker) or outgoing (to be sent to
-    broker).
+  * `\amqphp\wire\Method`.   An  object that  contains  a single  Amqp
+    message, whether  incoming (received from broker)  or outgoing (to
+    be sent to broker).
   * `\amqphp\Consumer`.   An interface that  defines operations  for a
     consumer callback  class.  Objects of  this interface are  the end
     point   for  messages   that  are   delivered  to   Amqp  consumer
@@ -87,7 +87,7 @@ pass  this  to   `Channel->setEventHandler()`,  this  object  will  be
 notified when these messages arrive.
 
 
-### \amqphp\Method
+### \amqphp\wire\Method
 
 This class represents Amqp messages, whether incoming or outgoing.  To
 create an  outgoing messages,  use a Channel  object as a  factory (as
