@@ -16,9 +16,7 @@ using namespaces (the root namespace is \amqphp)
     PHP `__call` method  as a factory for creating  Amqp messages, and
     has an `invoke` method that sends messages to the broker.
   * `\amqphp\Factory`.   A   helper  class   which  can  be   used  to
-    externalise  broker and client  configuration.  Amqp  clients must
-    configure the broker using Amqp methods, and this class provides a
-    means of externalising this configuration.
+    externalise  broker and client  configuration.
   * `\amqphp\Method`.  An object that  contains a single Amqp message,
     whether incoming (received from broker) or outgoing (to be sent to
     broker).
