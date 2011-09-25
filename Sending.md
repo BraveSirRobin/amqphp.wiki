@@ -14,15 +14,13 @@ steps  to send  any  Amqp message,  the  only difference  is that  you
 specify   the  message  content   as  the   third  parameter   to  the
 `\amqphp\Channel` factory:
 
-```php
-// $chan is an \amqphp\Channel object
-$params = array('content-type' => 'text/plain',
-    'content-encoding' => 'UTF-8',
-    'routing-key' => 'my-rk',
-    'exchange' => 'my-ex');
-$message = $chan->basic('publish', $params, '..message content..');
-$chan->invoke($message);
-```
+    // $chan is an \amqphp\Channel object
+    $params = array('content-type' => 'text/plain',
+        'content-encoding' => 'UTF-8',
+        'routing-key' => 'my-rk',
+        'exchange' => 'my-ex');
+    $message = $chan->basic('publish', $params, '..message content..');
+    $chan->invoke($message);
 
 By default, Amqp  messages are one-way, you send  messages at will and
 the broker silently receives and processes these.  If a message fails,
@@ -48,10 +46,11 @@ In  both cases,  messages that  can't  be delivered  as specified  are
 returned with a "basic.return" method.  In order to receive these, you
 need to *consume*,  i.e. wait for a period of time  to see if anything
 comes  back  (see chapter  5  for  more detail  on  how  to do  that).
-Returned messages  are delivered  to the ChannelEventHandler  which is
-added  to the  Channel by  calling `amqphp\Channel->setEventHandler()`
-Another  way to  receive message  delivery  notification is  to use  a
-[RabbitMQ-                                                    specific
+Returned        messages       are       delivered        to       the
+`ChannelEventHandler->publishReturn()` method, this object is added to
+the  Channel by calling  `amqphp\Channel->setEventHandler()`.  Another
+way to  receive message delivery  notification is to use  a [RabbitMQ-
+specific
 extension](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/),
 which is detailed in chapter 6.
 
