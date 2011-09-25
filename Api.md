@@ -147,9 +147,9 @@ objects,  and also  run  methods on  those  connections.  The  example
 linked to above creates 2 connections, if you examine the XML data you
 should see that the broker connection parameters (like host name, user
 name, password, etc)  and even nested Channels are  listed.  Also note
-the use of `xinclude`: this line imports the broker setup commands and
-runs those methods  on the given channel.  The  example will result in
-the following:
+the use  of `xinclude`:  this line imports  the broker  setup commands
+discussed in the previous section  and runs those methods on the given
+channel.  The example will result in the following:
 
   * Creates 2 connections
   * On each connection, opens a single channel
@@ -170,7 +170,7 @@ the same thing:
 
 This time, $connections will be an array with 4 elements, 2 Connection
 objects, and  2 sub-arrays containing the response  Method objects for
-each response to the methods defined in multi-producer.xml.
+each response to the methods defined in broker-common-setup.xml.
 
 The  XML structure used  should be  pretty self-explanatory,  here's a
 quick reference of what some of the less obvious elements mean:
