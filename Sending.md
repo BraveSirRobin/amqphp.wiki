@@ -14,6 +14,7 @@ steps  to send  any  Amqp message,  the  only difference  is that  you
 specify   the  message  content   as  the   third  parameter   to  the
 `\amqphp\Channel` factory:
 
+```php
     // $chan is an \amqphp\Channel object
     $params = array('content-type' => 'text/plain',
         'content-encoding' => 'UTF-8',
@@ -21,6 +22,7 @@ specify   the  message  content   as  the   third  parameter   to  the
         'exchange' => 'my-ex');
     $message = $chan->basic('publish', $params, '..message content..');
     $chan->invoke($message);
+```
 
 By default, Amqp  messages are one-way, you send  messages at will and
 the broker silently receives and processes these.  If a message fails,
