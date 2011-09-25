@@ -122,18 +122,79 @@ invoking sequences of amqp methods, I'll address these individually:
 
 
 #### Invoke method sequences.
-See                                                               [this
+See                                                              [this
 example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/broker-common-setup.xml),
 part of  the **Amqphp**  demos.  This file  defines an exchange  and a
 queue, and then establishes a  binding between the 2.  Recall that all
 Amqp  broker configuration is  done with  protocol commands  by client
 applications, this means that for complex, real world scenarios you're
-likely to need  lots of different commands.  That is  the use case for
-this  feature,  to  externalise  this configuration,  you  can  invoke
-sequences such as the example like this:
+likely to need long lists of  commands.  That is the use case for this
+feature, to  externalise this configuration, you  can invoke sequences
+such as the example like this:
 
     $fact = new \amqphp\Factory('my-methods.xml');
     $responses = $fact->run($chan); // $chan is an open \amqphp\Channel on which all methods will be run.
+
+Any kind of Amqp message can be sent in this way, responses are passed
+back to the caller in the same sequence as the methods are run
+
+
+#### Create and configure Connection
+See                                                               [this
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/multi-producer.xml).
+This  feature  is  designed  to  create and  return  Amqp  connections
+objects,  and also  run  methods on  those  connections.  The  example
+linked to above creates 2 connections, if you examine the XML data you
+should see that the broker connection parameters (like host name, user
+name, password, etc)  and even nested Channels are  listed.  Also note
+the use of `xinclude`: this line imports the broker setup commands and
+runs those methods  on the given channel.  The  example will result in
+the following:
+
+  * Creates 2 connections
+  * On each connection, opens a single channel
+  * On each channel,  runs the broker setup sequence  from an external
+    file.
+
+Making all this happen is pretty simple:
+
+    $fact = new \amqphp\Factory('multi-producer.xml');
+    $connections = $fact->getConnections();
+
+$connections  will now be  an array  containing 2  Connection objects,
+configured as described above.  In  fact there's a second way of doing
+the same thing:
+
+    $fact = new \amqphp\Factory('multi-producer.xml');
+    $connections = $fact->run();
+
+This time, $connections will be an array with 4 elements, 2 Connection
+objects, and  2 sub-arrays containing the response  Method objects for
+each response to the methods defined in multi-producer.xml.
+
+The  XML structure used  should be  pretty self-explanatory,  here's a
+quick reference of what some of the less obvious elements mean:
+
+  * `<impl>`  - a  class  name, for  elements  that represent  objects
+    (connections, channels..)
+  * `<constr_args>`  -  a set  of  key/value  pairs  to be  passed  as
+    arguments to the constructor of the parent object
+  * `<set_properties>` - a set of key/value pairs of properties to set
+    on the parent object, immediately after creating it.
+  * `<event_handler>` -  specific to the Channel class,  allows you to
+    attach a ChannelEventHandler object to a newly created channel
+
+You'll notice that many of  the elements have a **k** attribute.  This
+is a casting  hint, and is used by the factory  when converting XML to
+native  PHP.   The  Factory  will  convert nested  XML  structures  to
+equivalent nested associative arrays.
+
+Here             is             a            [more             complex
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/web-multi.xml),
+which  illustrates  that  you  can  define  consumers  (nested  inside
+channels) these have an `<autostart>` property, which when set to true
+means the Factory will create a consumer and start the consume session
+with the Amqp broker
 
 
 
