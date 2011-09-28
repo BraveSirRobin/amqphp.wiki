@@ -97,6 +97,12 @@ example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-multi-co
 of how to consume messages in the **Amqphp** demos folder.
 
 
+A consume session is ended when you send a basic.cancel message to the
+broker.  Note that, depending on  your exit strategy, this message may
+not  have been  sent  for all  connected  consumers.  If  you need  to
+manually  stop   consumers,  loop   through  all  Channels   and  call
+`removeAllConsumers()` on each.
+
 
 ## Event loops and Exit strategies.
 
