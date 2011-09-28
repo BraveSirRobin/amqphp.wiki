@@ -99,7 +99,7 @@ guess you  could call this a  protocol extension too.   The reason for
 the distinction  is that "protocol  extensions" can be used  simply by
 regenerating  the  **Amqphp**  generated  code  against  the  new  XML
 document,  you don't  necessarily have  to  upgrade your  copy of  the
-**Amqphp* library to  enable it.  As the RabbitMQ  people release more
+**Amqphp** library to enable it.   As the RabbitMQ people release more
 extensions, some of these will  be usable by regenerating the protocol
 bindings, and  some won't, thus you  are afforded a  measure of future
 compatibility.
