@@ -2,7 +2,7 @@
 
 # Amqphp Persistent Connections
 
-The  PConnection feature  is  written for  use  in a  web server,  the
+The **Amqphp**  PConnection extension  is  designed to be used  in a  web server,  the
 feature was started after version  0.9.0 in response to a request from
 the RabbitMQ mailing list.  The  idea of and motivation for persistent
 Amqp  connections is  basically the  same as  for  persistent database
