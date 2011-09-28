@@ -4,16 +4,17 @@
 ## Introduction
 
 The previous chapter showed one  way of receiving messages in Amqp, by
-using  the basic.get  command.   Whilst this  is  convenient it's  not
-particularly efficient, because the server  has to wait for clients to
-instruct  it to  send  messages (one  at  a time).   A more  efficient
-solution would be  for the broker to deliver messages  at any time (as
-soon as  they arrive at  the broker), and  this is what  consuming is.
-Consuming is started by a  client sending a basic.consume method, this
-tells the  broker that it  can deliver messages  to the client  at any
-time.  The client then listens  for incoming messages, and responds to
-these  with basic.ack and  basic.reject, as  outlined in  the previous
-chapter.
+using  the   basic.get  command.   Whilst   this  is  programmatically
+convenient it's not particularly  efficient, because the server has to
+wait for clients  to instruct it to send messages (one  at a time).  A
+more efficient solution would be for the broker to deliver messages at
+any  time, as soon  as they  arrive at  the broker,  and this  is what
+consuming   is.   Consuming  is   started  by   a  client   sending  a
+basic.consume  method and  ended by  the client  sending basic.cancel,
+during this  interval the broker will  send messages to  the client as
+soon as they arrive.  The  client then receives incoming messages, and
+responds to these with basic.ack  and basic.reject, as outlined in the
+previous chapter.
 
 
 The requirement for the consumer to listen for incoming messages means
@@ -100,7 +101,7 @@ of how to consume messages in the **Amqphp** demos folder.
 A consume session is ended when you send a basic.cancel message to the
 broker.  Note that, depending on  your exit strategy, this message may
 not  have been  sent  for all  connected  consumers.  If  you need  to
-manually  stop   consumers,  loop   through  all  Channels   and  call
+manually  stop   consumers,  loop   through  all  channels   and  call
 `removeAllConsumers()` on each.
 
 
