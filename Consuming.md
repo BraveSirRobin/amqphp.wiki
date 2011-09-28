@@ -168,6 +168,40 @@ loop, the EventLoop will stop receiving messages for that channel, but
 continue receiving for other connected channels.
 
 
+## Ways to consume, reasons to consume
+
+There  are 2 ways  to consume  messages, using  an `\amqphp\EventLoop`
+object, or directly on a connection using the `select()` method:
+
+
+    // (1) Listen on a single connection
+    $conn->setSelectMode(\amqphp\SELECT_COND);
+    $conn->select(); // Enter a select loop which contains only $conn
+
+    // (2) Listen on multiple connections
+    $ev = new \amqphp\EventLoop;
+    $ev->addConnection($conn1);
+    $ev->addConnection($conn2);
+    $ev->select(); // Enter a select loop which contains 2 connections
+
+These  2 methods  share the  same implementation,  the  first approach
+exists as a convenience helper method.
+
+
+By far the  most common reason for using the  `select()` methods is to
+receive incoming messages  whilst consuming, but this is  not the only
+use  case.   If  you're  publishing  messages with  the  mandatory  or
+immediate flags set, then there's  a possibility these may be returned
+to you, via. the ChannelEventHandler  object as outlined in Chapter 3.
+In order to receive these messages you have to call `select()` (either
+of the  above methods will work), in  this case you need  to make sure
+you've got an appropriate exit  strategy set.  If you're listening out
+for rejected  messages, then  I'd recommend using  one of  the timeout
+strategies, if you're waiting for RabbitMQ "publish confirms" then you
+could use either a timeout or the SELECT_COND strategy.
+
+
+
 
 [Previous Chapter : A simple message reader](Receiving)
 
