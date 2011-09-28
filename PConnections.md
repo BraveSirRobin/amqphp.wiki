@@ -100,7 +100,7 @@ The following items are, or can be placed in to the PConnection cache:
    will  be lost.   This is  only really  a danger  if you  leave open
    consume sessions  on channels or  use publish confirms, and  can be
    mitigated by setting the 'suspendOnSerialize' and 'resumeOnHydrate'
-   flags on your PChannel objects.
+   flags on your PChannel objects. (see below)
 
 All of  these components  are serialized, if  required, when  you call
 `serialize($conn)`    or    `$conn->sleep()`,    the    implementation
