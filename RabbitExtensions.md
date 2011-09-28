@@ -83,14 +83,14 @@ Currently,  Amqphp only  supports  one of  these  types of  extension,
 [publisher
 confirms](http://www.rabbitmq.com/extensions.html#confirms),     ([more
 details
-here](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/));
-To   enable  to   publish  confirms   feature,  you   must   call  the
+here](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/)).
+To  enable   the  publish  confirms  extension,  you   must  call  the
 `\amqphp\Channel->setConfirmMode()`   function   before  sending   any
 messages.   Then,  publish messages  as  normal,  and  to receive  the
-confirms,  call `select()` with  a timeout  exit strategy.   If you're
-publishing methods  from within  a consume session  you don't  need to
-call `select()`, the  existing event loop will pick  up any responses.
-The    publish    confirm    messages    are    delivered    to    the
+confirms, call `select()` with a timeout or SELECT_COND exit strategy.
+If you're publishing  methods from within a consume  session you don't
+need  to call `select()`,  the existing  event loop  will pick  up any
+responses.   The  publish  confirm   messages  are  delivered  to  the
 `ChannelEventHandler`  class's `publishConfirm()`  and `publishNack()`
 methods.
 
@@ -101,7 +101,8 @@ regenerating  the  **Amqphp**  generated  code  against  the  new  XML
 document,  you don't  necessarily have  to  upgrade your  copy of  the
 **Amqphp* library to  enable it.  As the RabbitMQ  people release more
 extensions, some of these will  be usable by regenerating the protocol
-bindings, and some won't.
+bindings, and  some won't, thus you  are afforded a  measure of future
+compatibility.
 
 
 [Previous Chapter: Consuming messages](Consuming)
@@ -109,3 +110,5 @@ bindings, and some won't.
 [Next Chapter : Persistent connections](PConnections)
 
 [Documentation home](Documentation)
+
+ LocalWords:  ae
