@@ -35,18 +35,18 @@ feature, here the spec states:
 To do  this in **Amqphp**  you need to create  an `\amqphp\wire\Table`
 object and set the fields specifically:
 
-   $t = new \amqphp\wire\Table;
-   $t['alternate-exchange'] = new \amqphp\wire\TableField('my-ae', 'S');
-   $p = array(
-       'exchange' => 'my-ex',
-       'type' => 'direct',
-       'passive' => false,
-       'durable' => true,
-       'auto-delete' => false,
-       'internal' => false,
-       'arguments' => $t);
-   $m = $chan->exchange('declare', $p);
-   $r = $chan->invoke($m);
+    $t = new \amqphp\wire\Table;
+    $t['alternate-exchange'] = new \amqphp\wire\TableField('my-ae', 'S');
+    $p = array(
+        'exchange' => 'my-ex',
+        'type' => 'direct',
+        'passive' => false,
+        'durable' => true,
+        'auto-delete' => false,
+        'internal' => false,
+        'arguments' => $t);
+    $m = $chan->exchange('declare', $p);
+    $r = $chan->invoke($m);
 
 
 If         you        browse         the         [Amqp        protocol
@@ -61,7 +61,29 @@ can  specify the  desired  data type  by  passing a  parameter to  the
 
 ## Protocol extensions
 
-As has previously been mentioned, the part of the Amqp spec is an [XML document](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml), and this is used to generate code that **Amqphp** uses to be able to function.  Some of the RabbitMQ extensions involve adding new sections to this document, and because **Amqphp** uses code generation, being able to use these usually only means you have to download the new XML document and re-run the **Amqphp** build process (Phing).  One example here is the [exchange to exchange bindings](http://www.rabbitmq.com/extensions.html#exchange-bindings) extension, using this in **Amqphp** only requires
+As has previously been mentioned, one  the part of the Amqp spec is an
+[XML document](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml),
+and this is  used to generate code that **Amqphp** uses  to be able to
+function.  Some of the RabbitMQ extensions involve adding new sections
+to this  document, and because **Amqphp** uses  code generation, being
+able to use these usually only  means you have to download the new XML
+document and re-run the **Amqphp** build process (Phing).  One example
+here         is        the        [exchange         to        exchange
+bindings](http://www.rabbitmq.com/extensions.html#exchange-bindings),
+to  use  these  you  employ  the  "standard  method  sending  process"
+(outlined above).  Note  that **Amqphp** ships with a  copy of the XML
+spec  which includes  all RabbitMQ-specific  extensions, so  if you've
+downloaded  a tagged  copy of  the library  (which includes  all built
+sources) you should able to use these features immediately.
+
+
+## API Extensions
+
+Currently,  Amqphp  only supports  on  of  these  types of  extension,
+[publisher
+confirms](http://www.rabbitmq.com/extensions.html#confirms),     ([more
+details
+here](http://www.rabbitmq.com/blog/2011/02/10/introducing-publisher-confirms/));
 
 [Previous Chapter: Consuming messages](Consuming)
 
