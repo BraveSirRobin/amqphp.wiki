@@ -2,20 +2,28 @@
 
 # Amqphp Persistent Connections
 
-Persistent connection  support was  introduced after version  0.9.0 in
-response to a request from the RabbitMQ mailing list.  The idea of and
-motivation for  persistent Amqp connections  is basically the  same as
-for   persistent   database   connections,   for  example   by   using
-`mysql_pconnect`.  By using the `STREAM_CLIENT_PERSISTENT` flag in the
-[stream    socket    connect](http://www.php.net/stream_socket_client)
-function  you can  set up  a connection  that doesn't  close  once the
-*current web request* completes,  therefore you avoid the deconnection
-/ reconnection overhead for subsequent requests.  Amqphp's persistence
-extension allows you to persist  the state of an open amqp connection,
-including  any open channels  and consumers.   Amqphp has  2 different
-persistence methods, these use the same underlying implementation, but
-are targeted at  different use cases and require  a slightly different
-implementation.  I'll outline these 2 methods next.
+The  PConnection feature  is  written for  use  in a  web server,  the
+feature was started after version  0.9.0 in response to a request from
+the RabbitMQ mailing list.  The  idea of and motivation for persistent
+Amqp  connections is  basically the  same as  for  persistent database
+connections, for  example when  using `mysql_pconnect`.  By  using the
+`STREAM_CLIENT_PERSISTENT`     flag    in    the     [stream    socket
+connect](http://www.php.net/stream_socket_client) function you can set
+up  a connection  that doesn't  close once  the *current  web request*
+completes,  therefore  you   avoid  the  deconnection  /  reconnection
+overhead  for  subsequent  requests.  Amqphp's  persistence  extension
+allows you to persist the  state of an open amqp connection, including
+any open channels and consumers.  The  main elements of the API are in
+the                                               [`\amqphp\persistent`
+namespace](https://github.com/BraveSirRobin/amqphp/tree/master/src/amqphp/persistent),
+they   descend   from  and   re-use   the   implementation  of   their
+non-persistent counterparts.   Therefore, using persistent connections
+is the  same as using non-persistent connections,  the only difference
+is that you  must take care of persisting  Connection metadata between
+requests.  There are two  different persistence methods, these use the
+same  underlying implementation,  but  are targeted  at different  use
+cases and  require a slightly different  implementation.  I'll outline
+these 2 methods next.
 
 
 ## Automatic Persistence
@@ -51,17 +59,22 @@ With  this   method,  the  user  must  take   responsibility  to  call
 Amqphp classes implement the built-in `\Serializable` interface).
 
     // Load serialized connection, maybe from a file
+    $serialized = loadPersistedConnectionFromSomewhere();
     if ($serialized) {
-        // Call to $conn->connect() happens automatically in here
+        // Re-use existing TCP / Amqp connection, the call to $conn->connect() happens automatically in here
         $conn = unserialize($serialized);
     } else {
+        // Create the object as normal the first time.
         $conn = new PConnection($params);
         $conn->connect();
     }
     // ...Use $conn in some way
-    file_put_contents('cache.txt', serialize($conn));
+    yourCustomSearialzeRoutine(serialize($conn));
 
-The same caveat regarding the use of the connection after serialization applies to this method as well.
+The   same  caveat  regarding   the  use   of  the   connection  after
+serialization  applies to  this method  as well.   Please note,  It is
+**not** a good idea to have connections persist in web sessions
+
 
 ## What gets persisted?
 
@@ -79,24 +92,22 @@ The following items are, or can be placed in to the PConnection cache:
    persisted along  with the  PConnection and PChannel,  therefore the
    consumer will  still be present in  the next request  when you call
    `new PConnection` or `unserialize($serialized)`.
- * Method objects,  i.e. instances of  `\amqphp\wire\Method`.  Because
-   of the  multi-channel / multiplexing  nature of the  Amqp protocol,
-   it's possible for there to be incomplete or undelivered messages at
-   the  point that  a PConnection  is serialized,  in this  case these
-   Methods are serialized  so that they are available  during the next
-   request.
- * Reader   objects,    i.e.   instances   of   `\amqphp\wire\Reader`.
-   Sometimes, a single incoming Amqp  message is split over 2 calls to
-   the underlying  `read()` function, therefore  we have to  store the
-   incomplete message  so that it's  available to be  *"finished"* the
-   next time  `read()` gets called.  If there's  an incomplete message
-   inside the  PConnection when it gets serialized,  this is persisted
-   so that it's available the next time round.
+ * Internal  connection  state,  possibly  including  undelivered  and
+   partially delivered messages.  This is the biggest single danger of
+   using PConnections, if you're not careful, messages will be written
+   to  cache and  then made  available during  the next  request, this
+   could mean that  private data is leaked, and  / or certain messages
+   will  be lost.   This is  only really  a danger  if you  leave open
+   consume sessions  on channels or  use publish confirms, and  can be
+   mitigated by setting the 'suspendOnSerialize' and 'resumeOnHydrate'
+   flags on your PChannel objects.
 
 All of  these components  are serialized, if  required, when  you call
 `serialize($conn)`    or    `$conn->sleep()`,    the    implementation
 automatically detects  elements which  need saving, regardless  of the
 persistence mode you're using.
+
+
 
 ## Real world usage, pitfalls, gotchas
 
@@ -112,17 +123,18 @@ have  many  "worker  processes",  therefore each  connection  will  be
 present  in  each  worker   process.   If  your  application  opens  2
 persistent connections, say to rabbit1 and rabbit2, and the web server
 has a maximum of 10 worker processes, you'll eventually end up with 10
-* 2 Amqp connections, 2 in each process.
+&#215; 2 Amqp connections, 2 in each process.
+
+
+### Manual persistence
 
 The  most immediate and  important note  here regards  the use  of the
-Manual Persistence  mechansim - you,  the user _MUST_ ensure  that the
-cache is performed on a _per process_ basis.  Specifically, the simple
-example above  is *wrong*, a  correct implementation should  look like
-this:
+Manual Persistence  mechansim - you,  the user *MUST* ensure  that the
+cache is performed on a *per process* basis.  Here's an example of one
+way to do this:
 
     // Load serialized connection, maybe from a file
     if ($serialized) {
-        // Call to $conn->connect() happens automatically in here
         $conn = unserialize($serialized);
     } else {
         $conn = new PConnection($params);
@@ -156,10 +168,11 @@ Consider the following naive code, which uses automatic persistence:
 In this instance, $chan is never closed, meaning that you're opening a
 new channel  on every request, eventually, you'll  overwhelm your Amqp
 broker  with  duplicate  channels.   Therefore, any  code  which  uses
-PConnections  must  check for  existing  Channels  / Consumers  before
-creating new ones.  You can use `PConnection->getPersistenceStatus()`,
-`PConnection->getChannels()`,  `PChannel->getConsumerTags()`  to check
-the existing state of the connection.
+automatic  persistence must  check for  existing Channels  / Consumers
+before      creating       new      ones.       You       can      use
+`PConnection->getPersistenceStatus()`,    `PConnection->getChannels()`,
+`PChannel->getConsumerTags()`  to  check  the  existing state  of  the
+connection.
 
 
 ### Remember to cancel non-persistent consumers
@@ -177,53 +190,50 @@ unrecoverable error.
 The Amqphp persistence implementation can save open consumers, however
 doing so  can lead to  unusual and /  or undesired behavior.   If your
 application needs to read messages from the Amqp broker, It's probably
-worth trying to use a persistent channel and the `basic.get` Amqp call
-rather than having a persistent  consumer.  If you do use a persistent
-consumer, make sure  that you set a low  `prefetch-count` and possibly
-use `channel.flow`  in your serialize  / unserialize routines  so that
-the broker  knows not to deliver  any messages when  the connection is
-unreachable (i.e. between web requests).
+worth trying  to use  the `basic.get` Amqp  call rather than  having a
+persistent consumer.  If  you do use a persistent  consumer, make sure
+that you set a low `prefetch-count` value (preferably 1), and consider
+using the  PChannel suspendOnSerialize and  resumeOnHydrate flags (see
+below for  more info).  The  basic aim here  must be to  avoid writing
+messages to the PConnection cache, if this happens, you'll see lots of
+warnings in your error logs like this:
 
-Consider a scenario where a quiet web server (1 req. per minute, say) has an open consumer which has a large prefect count, say 500, and consider the following sequence of events:
+ > PConnection will persist application data unDelivered.
 
- 1.  A  request is  handled, therefore it's  59 seconds  until another
- request comes along (59 seconds before the PConnection containing the
- open consumer will become 'alive' again).
- 2.  A  1000 messages  are published, RabbitMQ  delivers 500  of these
- messages to  the Persistent connection, which has  another 58 seconds
- to wait before it "wakes up" again.
- 3.  The other  500 Messages are delivered to  another consumer, which
- responds immediately.  The remaining  500 messages are still stuck in
- the  other connection,  which has  57 seconds  to go  before  it does
- anything, so these messages will have to wait.
- 4.  57 seconds later, the PConnection is woken up when triggered by a
- web request and reads (and acks) all 500 Messages.
+This  means that  an  incoming message  wasn't  processed during  that
+request, assuming there's no data  leakage issue here you've still got
+the  problem that  this  will  skew response  times,  leading to  some
+messages being processed much slower than others.
 
-I can  think of lots of  situations where the above  would cause major
-issues,  in fact  this can  get  even worse,  consider an  alternative
-scenario to point 4 above:
 
- 4.  57 seconds  later, the PConnection is woken  up, but for whatever
- reason it doesn't call `PConnection->select()` or use the `EventLoop`
- to  receive messages.   In  instead,  the connection  sets  up a  new
- channel  by  calling the  `channel.open`  amqp  method.  This  method
- requires  a  response,  so  the  PConnection reads  all  500  pending
- messages  from the  underlying  TCP connection,  saves  these to  the
- undelivered messages queue, and goes through the serialize routine.
- 5.  60 seconds  later (remember, we're doing one  request a minute..)
- the   PConnection   is  again   woken   up,   and   the  code   calls
- `PConnection->select()`  and  receives  (and  acks) all  500  pending
- messages.   2  minutes has  now  elapsed  since  these messages  were
- published.
 
-This alternative scenario isn't only bad because there's an additional
-minute to wait before the messages are acked, but also because all 500
-messages  will be  saved  in  to connection  cache.   Recall from  the
-section above  that undelivered messages are persisted  along with the
-connection, so  the messages that are  acked in step 5  have spent one
-minute waiting to  be read, and once minute  sat in PConnection cache.
-If these messages are large, this may start causing problems with your
-Cache.
+## PChannel flags
+
+The PChannel class  has a couple of flags which  can help mitigate the
+persistent consumer  issues outlined above.  This method  makes use of
+the `channel.flow` method, which the Amqp spec describes thus:
+
+ > Enable/disable flow from peer. 
+   This method asks  the peer to pause or restart  the flow of content
+   data sent  by a consumer.  This is a simple  flow-control mechanism
+   that a  peer can use to  avoid overflowing its  queues or otherwise
+   finding itself  receiving more messages  than it can  process. Note
+   that this  method is not intended  for window control.  It does not
+   affect contents returned by Basic.Get-Ok methods
+
+The 2 flags are:
+
+ * PChannel->$resumeOnHydrate  -  set  to  true  and  the  unserialize
+   routine will  automatically set the Channel  to flow=YES.  Defaults
+   to false.
+ * PChannel->$suspendOnSerialize  -  set  to  true and  the  serialize
+   routine will automatically set the Channel to flow=NO.  Defaults to
+   false.
+
+Recall the persistent connections are  alive, even when the web server
+process that own it is inactive, so these flags can help the broker to
+avoid delivering messages to connections which are not responsive.
+
 
 [Previous Chapter: RabbitMQ Extensions](RabbitExtensions)
 
