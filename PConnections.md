@@ -223,16 +223,17 @@ the `channel.flow` method, which the Amqp spec describes thus:
 
 The 2 flags are:
 
- * PChannel->$resumeOnHydrate  -  set  to  true  and  the  unserialize
+ * `PChannel->$resumeOnHydrate`  -  set to  true  and the  unserialize
    routine will  automatically set the Channel  to flow=YES.  Defaults
    to false.
- * PChannel->$suspendOnSerialize  -  set  to  true and  the  serialize
+ * `PChannel->$suspendOnSerialize`  - set  to true  and  the serialize
    routine will automatically set the Channel to flow=NO.  Defaults to
    false.
 
-Recall the persistent connections are  alive, even when the web server
-process that own it is inactive, so these flags can help the broker to
-avoid delivering messages to connections which are not responsive.
+Recall the persistent connections are  always alive, even when the web
+server process  that own it is  inactive, so these flags  can help the
+broker  to avoid  delivering  messages to  connections  which are  not
+responsive.
 
 
 [Previous Chapter: RabbitMQ Extensions](RabbitExtensions)
