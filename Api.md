@@ -183,6 +183,18 @@ are supported, and what these mean:
  * `<constr_args>`  -  used  to  specify  constructor  parameters  for
    objects which the factory creates.
 
+As you can  see in the examples linked to above,  many of the elements
+have a `k` attribute, this is used  by the factory as a cast hint when
+converting the XML to native PHP arrays, permissable hints are:
+
+ * integer, int, string, bool, boolean - native PHP casts
+ * const    -    a   const    value,    uses    the   [php    constant
+   function](http://www.php.net/constant)
+ * eval - PHP code, passed through [eval](http://www.php.net/eval)
+
+Nested XML is converted to an equivalent PHP arrays format.
+
+
 Using the Factory is pretty simple:
 
     $fact = new \amqphp\Factory('multi-producer.xml');
