@@ -142,21 +142,48 @@ back to the caller in the same sequence as the methods are run
 #### Create and configure Connection
 See                                                               [this
 example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/multi-producer.xml).
-This  feature  is  designed  to  create and  return  Amqp  connections
-objects,  and also  run  methods on  those  connections.  The  example
-linked to above creates 2 connections, if you examine the XML data you
-should see that the broker connection parameters (like host name, user
-name, password, etc)  and even nested Channels are  listed.  Also note
-the use  of `xinclude`:  this line imports  the broker  setup commands
-discussed in the previous section  and runs those methods on the given
-channel.  The example will result in the following:
+This   feature   is  designed   to   externalise   your  Amqp   client
+configuration, and further allows you to embed broker configuration in
+to   the  client   setup.   This   factory  method   creates  complete
+`\amqphp\Connection` object graphs, complete with channels, consumers,
+channel  event  handlers  and   more.   You  can  set  properties  and
+constructor arguments  on any of  the objects which are  created.  You
+can     *link*    to     external    broker     configurations    with
+[xinclude](http://www.w3.org/TR/xinclude/)   (as   explained  in   the
+previous section) in which case  these method sequences are run during
+the Factory setup sequence.
 
-  * Creates 2 connections
-  * On each connection, opens a single channel
-  * On each channel,  runs the broker setup sequence  from an external
-    file.
+The Factory  follows the XML element  nesting of the  XML document you
+give it when constructing objects:  to add a channels to a connection,
+place `<channel>`  elements inside the `<connection>`  element; to add
+consumers  to  a  channel,  place  `<consumer>`  elements  inside  the
+required `<channel>` element.  If you want to run a sequnce of methods
+(perhaps  to  initialise  a  queue  or a  binding),  place  `<method>`
+elements inside the `<channel>`  either directly or via.  an xinclude,
+as                              per                              [this
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/configs/web-multi.xml).
+The Factory  creates connections, channels,  etc in the same  order as
+they're defined in the XML file.   Here's a guide to the elements that
+are supported, and what these mean:
 
-Making all this happen is pretty simple:
+ * `<connection>` - an amqphp connection
+ * `<channel>` - an amqphp channel - must be inside a `<connection>`
+ * `<consumer>` - an amqphp Consumer - must be inside a `<channel>`
+ * `<event_handler>`  - a  Channel event  handler -  must be  inside a
+   `<channel>`
+ * `<impl>` - places inside elements which represent objects that will
+   be construted by the Factory to specify the class.  For example, to
+   create   a    consumer   of    a   particular   class,    place   a
+   `<impl>\MyConsumer</impl>`  inside the  `<consumer>`  element, this
+   means the  factory will use `$c  = new MyConsumer`.   Note that the
+   Factory  class sits  inside a  namespace, so  you should  use fully
+   qualified class names throughout.
+ * `<set_properties>`  - used  to  set properties  on Factory  created
+   objects, maps child element names to object properties.
+ * `<constr_args>`  -  used  to  specify  constructor  parameters  for
+   objects which the factory creates.
+
+Using the Factory is pretty simple:
 
     $fact = new \amqphp\Factory('multi-producer.xml');
     $connections = $fact->getConnections();
