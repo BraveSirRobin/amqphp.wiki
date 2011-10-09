@@ -103,14 +103,16 @@ parameters and whether the method can carry content.
     $method->setContent($content); // Set message content
     $content = $method->getContent(); // Get message content
 
-When you  create a method using  the Channel factory,  the assoc array
-you  pass  in  the second  argument  is  a  shorthand way  of  calling
+When you  create a method using  the Channel factory, the  assoc array
+you  pass  in the  second  argument  is  a  shorthand way  of  calling
 `setField()` for each pair.  If you try and set a value on an incoming
 message, **Amqphp**  will raise an E_USER_WARNING  error.  You'll also
 get a warning if  you try to set an invalid parameter,  or if you pass
 an  invalid  parameter value.   There's  more  documentation on  [Amqp
 methods](http://www.rabbitmq.com/amqp-0-9-1-reference.html)   on   the
-RabbitMQ site (note: ignore the connection class on this page!)
+RabbitMQ site (note:  ignore the connection class on  this page!).  To
+discover  the  type  of  an  incoming  message,  check  the  value  of
+`Method->amqpClass`
 
 
 
@@ -182,6 +184,8 @@ are supported, and what these mean:
    objects, maps child element names to object properties.
  * `<constr_args>`  -  used  to  specify  constructor  parameters  for
    objects which the factory creates.
+ * `<confirm_mode>`  - flag  element  inside a  `<channel>`, puts  the
+   channel in confirm mode.
 
 As you can  see in the examples linked to above,  many of the elements
 have a `k` attribute, this is used  by the factory as a cast hint when
@@ -235,21 +239,6 @@ channels) these have an `<autostart>` property, which when set to true
 means the Factory will create a consumer and start the consume session
 with the Amqp broker
 
-
-
-## Generated code
-
-As previously  mentioned **Amqphp**  requires generated code,  this is
-created   with   an  Xsl   style   sheet   and   [the  Amqp   protocol
-definition](http://www.rabbitmq.com/resources/specs/amqp0-9-1.xml).
-The only  time you  may need  to deal with  this is  if you  receive a
-message and you need to know what type it is:
-
-    $c = $method->classProto();
-    $m = $method->getMethodProto();
-    printf("You've got a %s.%s message (%d.%d)",
-        $c->getSpecName(), $m->getSpecName(),
-        $c->getSpecIndex(), $m->getspecIndex());
 
 
 [Previous Chapter: Amqp Concepts](Concepts)
