@@ -21,7 +21,7 @@ to start  a consume  session without  going in to  an event  loop (and
 vice-versa, although you'd  never want to do this),  and it's possible
 to exit an event loop without closing a consume session.
 
-(Event    Loops)[http://en.wikipedia.org/wiki/Event_loop]   are    not
+[Event    Loops](http://en.wikipedia.org/wiki/Event_loop)   are    not
 specific to **Amqphp**, these have been used for a variety of purposes
 for many years.
 
