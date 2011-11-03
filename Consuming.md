@@ -48,13 +48,15 @@ Performing the amqp setup means  sending a basic.consume method to the
 broker for each consumer, this is done for you by the EventLoop, which
 triggers each connected `Channel` to call `getConsumeMethod()` on each
 `\amqphp\Consumer` object - these are  collected for all consumers and
-forwarded to  the broker en masse.   What happens next depends  on the
-exit strategies that are set on  each connection, by default there are
-no exit strategies  set which means **the default behavior  is to wait
-indefinitely  for and  deliver  incoming messages,  forever.** (As  an
-aside, you  can begin the  broker consume session manually  by calling
+forwarded to  the broker en masse.   If you prefer, you  can begin the
+broker       consume      session       manually      by       calling
 `Channel->startAllConsumers()`  and then  enter  the event  loop at  a
-later time - the basic.consume messages won't be re-sent).
+later time - the basic.consume messages won't be re-sent. What happens
+next depends on  the exit strategies that are set  on each connection,
+by default there are no exit  strategies set which means **the default
+behavior is  to wait indefinitely  for and deliver  incoming messages,
+forever.**
+
 
 Once the  consumer is  connected and the  event loop has  started, any
 incoming  messages  will  be  delivered to  the  appropriate  consumer
