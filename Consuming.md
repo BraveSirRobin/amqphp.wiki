@@ -51,9 +51,10 @@ triggers each connected `Channel` to call `getConsumeMethod()` on each
 forwarded to  the broker en masse.   What happens next depends  on the
 exit  strategies  that  are  set on  each  connection,  **the  default
 behavior is  to wait indefinitely  for and deliver  incoming messages,
-forever.**  Alternatively, you  can begin  the broker  consume session
+forever.**  (As an  aside, you  can begin  the broker  consume session
 manually by calling `Channel->startAllConsumers()`  and then enter the
-event loop at a later time.
+event  loop at  a later  time -  the basic.consume  messages won't  be
+re-sent).
 
 Once the  consumer is  connected and the  event loop has  started, any
 incoming  messages  will  be  delivered to  the  appropriate  consumer
