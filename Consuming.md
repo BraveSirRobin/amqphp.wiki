@@ -1,6 +1,5 @@
 # Chapter 5 - Consuming messages
 
-*Warning: Changes in progress! (03/11)*
 
 ## Introduction
 
