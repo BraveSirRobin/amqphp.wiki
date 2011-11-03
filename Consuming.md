@@ -28,10 +28,11 @@ for many years.
 
 ## Basic consumer life-cycle
 
-In order to consume,  you need an object to act as  an end point for
-deliveries, this  must be an instance of  `\amqphp\Consumer`.  You add
-your consumer to  a channel (a channel can  have many consumers) using
-the  `\amqphp\Channel->addConsumer($c)`  method,  or  by  embedding  a
+In order  to consume, you need  an object to  act as an end  point for
+deliveries,   this  must   be   an  object   which  implelements   the
+`\amqphp\Consumer` interface.  You  add your consumer to  a channel (a
+channel      can     have      many      consumers)     using      the
+`\amqphp\Channel->addConsumer($c)`   method,   or   by   embedding   a
 `<consumer>`  tag in  inside a  `<channel>`  tag in  your Factory  XML
 configuration file.
 
@@ -44,12 +45,12 @@ as you need.
 To  start   consuming  you  call   `amqphp\EventLoop->select()`,  this
 triggers the amqp  consumer setup sequence and enters  the event loop.
 Performing the amqp setup means  sending a basic.consume method to the
-broker  for each  consumer, to  do  this the  EventLoop triggers  each
-connected  `Channel` to  call  `getConsumeMethod()`  on each  consumer
-callback object - these are  collected for all consumers and forwarded
-to  the broker  en  masse.   What happens  next  depends  on the  exit
-strategies that are  set on each connection, *the  default behavior is
-to  wait indefinitely  for  and deliver  incoming messages,  forever.*
+broker for each consumer, this is done for you by the EventLoop, which
+triggers each connected `Channel` to call `getConsumeMethod()` on each
+`\amqphp\Consumer` object  - these are collected for  all consumers and
+forwarded to  the broker en masse.   What happens next depends  on the
+exit strategies that are set on each connection, *the default behavior
+is to wait  indefinitely for and deliver  incoming messages, forever.*
 Alternatively, you  can begin the  broker consume session  manually by
 calling `Channel->startAllConsumers()`  and then enter the  event loop
 at a later time.
