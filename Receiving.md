@@ -6,7 +6,7 @@ Amqp                 broker,                 using                 the
 method.   Using this method,  you avoid  the complexity  involved with
 setting up a Consumer, but you still get to ack or reject the incoming
 messages.                There's              a              [complete
-example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/demo-get-command.php)
+example](https://github.com/BraveSirRobin/amqphp/blob/master/demos/get.php)
 in the demos.
 
 

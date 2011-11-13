@@ -118,17 +118,19 @@ additional arguments:
     `$conn->pushExitStrategy(\amqphp\STRAT_TIMEOUT_REL, 5,  250000)` -
     this means the loop will exit after 5.25 seconds.
   * \amqphp\STRAT_MAXLOOPS - Return after a set number of event loops,
-    second arg is  number of loops (integer).  This  method will block
-    indefinitely for up to N iterations  of the event loop.  Note that
+    second arg is number of loops (integer).  This strategy will block
+    indefinitely for up to N  iterations of the event loop.  Note that
     this  isn't  necessarily  the   same  as  "N  messages  received",
     particularly if you use a high prefetch-count value.
-  * \amqphp\STRAT_CALLBACK     -     The    second     argument     to
-    `pushExitStrategy()`  is  a  callable  function  which  returns  a
-    Boolean,  if  this returns  true  then  the  loop will  exit.   An
-    optional  third parameter  specifies additional  arguments to  the
-    callback,  these  will  be  passed to  the  callback  using  PHP's
-    `call_user_func_array`.  The  loop will block  indefinitely, after
-    each message is received the callback function is polled.
+  * \amqphp\STRAT_CALLBACK     -     The     second    argument     to
+    `pushExitStrategy()` is a callback function which dictates whether
+    the  loop  will  exit.   An  optional  third  parameter  specifies
+    additional arguments to the callback,  these will be passed to the
+    callback using  PHP's `call_user_func_array`.  This  strategy will
+    block indefinitely until the callback function returns `true`, the
+    callback  is  invoked once  during  each  iteration  of the  event
+    loop. Note  that this  isn't necessarily the  same as  "N messages
+    received", particularly if you use a high prefetch-count value.
   * \amqphp\STRAT_COND  - Infinite  loop  with  conditional exit.   No
     timeout is  specified, but after  each event loop,  the Connection
     object polls  all connected channels  to see  if they are  able to
