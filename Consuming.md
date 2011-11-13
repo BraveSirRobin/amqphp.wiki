@@ -128,9 +128,10 @@ additional arguments:
     additional arguments to the callback,  these will be passed to the
     callback using  PHP's `call_user_func_array`.  This  strategy will
     block indefinitely until the callback function returns `true`, the
-    callback  is  invoked once  during  each  iteration  of the  event
-    loop. Note  that this  isn't necessarily the  same as  "N messages
-    received", particularly if you use a high prefetch-count value.
+    callback is invoked once during each iteration of the event loop -
+    note that  this isn't necessarily  the same as "called  back after
+    each message has  been delivered", particularly if you  use a high
+    prefetch-count value.
   * \amqphp\STRAT_COND  - Infinite  loop  with  conditional exit.   No
     timeout is  specified, but after  each event loop,  the Connection
     object polls  all connected channels  to see  if they are  able to
