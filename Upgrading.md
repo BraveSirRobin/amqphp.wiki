@@ -3,7 +3,7 @@
 
 ## Version 0.9.2 - November 2011.
 
-* Renamed  the  event  loop  helper objects  from  'SelectHelper'  to
+ * Renamed  the  event  loop  helper objects  from  'SelectHelper'  to
    'ExitStrategy'.      Made    analogous    renames     on    consts,
    i.e. \amqphp\SELECT_COND -> \amqphp\STRAT_COND
 
