@@ -7,10 +7,10 @@
    'ExitStrategy'.      Made    analogous    renames     on    consts,
    i.e. \amqphp\SELECT_COND -> \amqphp\STRAT_COND
 
- * Changed the  behaviour of  a Connection during  a select loop  - by
+ * *Changed the  behaviour of a Connection  during a select  loop - by
    default,  no  exit strategy  is  used!!   Note  that this  is  very
    different to the  old behaviour in which, by  default, a STRAT_COND
-   (SELECT_COND)  strategy is set.   If you  are upgrading  from older
+   (SELECT_COND)  strategy is set.*  If you  are upgrading  from older
    versions  of Amqphp,  add  the following  code  to make  Connection
    behaviour                    backward                   compatible:
    `$connection->pushExitStrategy(\amqphp\STRAT_COND);`
