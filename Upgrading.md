@@ -112,9 +112,9 @@ Here are some suggestions on how to handle the above changes in your code.
 
 1. This  is pretty much a search  and replace job.  In  most cases you
 should be able  to change the namespace alias at the  top of your code
-files from `amqp_091` to `amqphp`.   For info, [here's the commit where
-I                  made                  this                  change]:
-(https://github.com/BraveSirRobin/amqphp/commit/f1367d813aad184c9b51693fe9442fdaf6c295db).
+files from `amqp_091` to `amqphp`.  For info, [here's the commit where
+I                               made                              this
+change](https://github.com/BraveSirRobin/amqphp/commit/f1367d813aad184c9b51693fe9442fdaf6c295db).
 If this change causes you issues  and you're using Linux you might try
 using sed to do the replace for you, something along the lines of this
 may help: `sed -i  's/amqp_091/amqphp/' 'find . -name '*.php''` [NOTE:
