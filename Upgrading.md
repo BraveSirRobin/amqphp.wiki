@@ -1,5 +1,23 @@
 # Upgrade notes for Amqphp, all version.
 
+## Version 0.9.4
+* Important bug  fix in EventHandler  - the parameters to  the system   select command were wrong and resulted in very high CPU usage.  The   behaviour of consumers didn't seem to be affected by this issue, it
+   only caused excessive CPU usage (YMMV)
+* Added  support  for incoming  consumer  cancel,  this requires  API   change  on the \amqphp\Consumer  interface, adding  another handler   method.   This is  feature  is  required before  HA  queues can  be supported.
+* Update the Channel API so  that consume parameters can be specified   in  an option  second parameter  to \amqphp\Channel->addConsumer().   The  existing   \amqphp\Consumer->getConsumeMethod()  is  still  in place, if  2 sets of connection  params are available  for a single consumer, the Channel prefers the value from getConsumeMethod
+* Improved the Channel consumer acking behaviour to be easier to use.   The Channel keeps  a record of the basic.consume  params, and skips   sending  acks  for   consumers  that  have  specified  no-ack=true. Previously,  the  user had  to  keep  track  of whether  to  return   CONSUMER_ACK, CONSUMER_REJECT,  etc, this is no  longer required as   this function is performed inside the Channel
+* Added an "ack buffer" feature  - a new Channel field $ackBuffer can   be  set  to an  integer,  this causes  the  Channel  to send  fewer   (n)acks, using the multiple=true flag  to ack more than one message
+   at  a time.  This  feature might  be useful  for busy  consumers to   reduce network overhead, but care  must be taken to ensure that the   ackBuffer  isn't greater than  the basic.qos  prefetch-count value,
+   otherwise  the Channel  goes  in  to a  deadlocked  state.  I  will   consider adding code to prevent this in future.
+* Added client  capabilities to the Consumer  - this data  is sent to  RabbitMQ.
+* Changed the behaviour of the  wire protocol code to always use Amqp   long strings  in Amqp  tables, even if  the given string  could fit   inside a  small string.  This  makes dealing with Amqp  tables much easier,  as RabbitMQ  doesn't use  short strings  (or seems  to get   upset by them, anyway).  Amqp tables can now be specified as normal   assoc arrays.
+* A couple of minor wire message formatting fixes and optimisations.
+* Lots of  new switches for  the demo consumer and  producer scripts,   use --help for more info and usage examples.
+* Removed all trace of the 'robin' vhost from demo configs.
+* Platforms-specific tweaks in the forker demo, this is getting a bit   long in the tooth now.
+
+## Version 0.9.3 - December 2011
+ * Bug fix release, nothing new or interesting.
 
 ## Version 0.9.2 - November 2011.
 
