@@ -1,4 +1,4 @@
-# Upgrade notes for Amqphp, all version.
+# Upgrade notes for Amqphp, all versions.
 
 ## Version 0.9.4
 * Important bug  fix in EventHandler  - the parameters to  the system   select command were wrong and resulted in very high CPU usage.  The   behaviour of consumers didn't seem to be affected by this issue, it
