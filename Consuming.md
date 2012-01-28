@@ -208,13 +208,13 @@ could use either a timeout or the STRAT_COND strategy.
 A      feature      that      was     [introduced      in      version
 0.9.4](https://github.com/BraveSirRobin/amqphp/wiki/Upgrading)      is
 Channel   ack  buffering.    The   basic  idea   here   is  that   the
-\amqphp\Channel class can now make  us of the [amqp basic.ack multiple
+\amqphp\Channel class can now make use of the [amqp basic.ack multiple
 flag](http://www.rabbitmq.com/amqp-0-9-1-quickref.html#basic.ack)   to
 acknowledge received  messages en-masse rather  than having to  send a
 single basic.ack for every  received message.  The motivation for this
-feature is  reduce network overhead  for busy consumers, by  setting a
+feature is  reduce network overhead  for busy consumers; by  setting a
 high  buffer value  you  send ack  messages  less frequently,  thereby
-reducing network overhead.
+reducing network overhead.  By default, this feature is disabled.
 
 To  use the  buffer feature,  simply set  the ackBuffer  field  of the
 \amqphp\Channel object to a suitable value:
@@ -232,15 +232,15 @@ Although this feature doesn't take any extra effort to use, it changes
 the behaviour of consuming channels in some subtle ways, and there are
 some other consideration to bear in mind:
 
-# The current implementation will always  flush (n)acks as soon as the
+1. The current implementation will always flush (n)acks as soon as the
   response changes from an ack to  a reject.  For this reason, you can
   consider  the $ackBuffer value  to mean  "buffer *up  to* $ackBuffer
   acks"
-# If  your  consumer is  in  an infinite  select  loop,  there may  be
+2.  If your  consumer is  in  an infinite  select loop,  there may  be
   outstanding acks when the event loop blocks, hence from the point of
   view  of the broker  the buffered  acks will  delay the  broker from
   dequeueing messages.
-# Setting  this value  to  a  number greater  than  1 constrains  your
+3.  Setting this  value to  a number  greater than  1  constrains your
   ability to manage acking manually.  Lets say you want to selectively
   delay  acking  particular  messages  for  some  application-specific
   reason  - normally you  would simply  not return  a value  from your
