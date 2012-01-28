@@ -240,17 +240,17 @@ some other consideration to bear in mind:
   outstanding acks when the event loop blocks, hence from the point of
   view  of the broker  the buffered  acks will  delay the  broker from
   dequeueing messages.
-3.  Setting this  value to  a number  greater than  1  constrains your
+3.   Setting this value  to a  number greater  than 1  constrains your
   ability to manage acking manually.  Lets say you want to selectively
   delay  acking  particular  messages  for  some  application-specific
   reason  - normally you  would simply  not return  a value  from your
   Consumer->handleDelivery() handler and  the channel would not bother
   sending the  ack.  However, if  the $ackBuffer is greater  than one,
-  subsequent message acks will implicitly ack the delayed message.  If
-  you  want  to  manage  acking  yourself, then  you  should  set  the
-  $ackBuffer to  1, this way the  Channel will send  ack messages with
-  *multiple=false*, meaning  the delayed  messages will remain  on the
-  broker.
+  subsequent message acks will implicitly ack the delayed message as a
+  result  of using  the multiple=true  flag.   If you  want to  manage
+  acking yourself, then  you should set the $ackBuffer  to 1, this way
+  the Channel  will send  ack messages with  *multiple=false*, meaning
+  the delayed messages will remain on the broker.
 
 Point 2 here should be of particular interest, for this reason I would
 suggest only  using this feature  for consumers that  have predictably
