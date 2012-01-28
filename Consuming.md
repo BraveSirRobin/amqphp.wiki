@@ -203,7 +203,59 @@ strategies, if you're waiting for RabbitMQ "publish confirms" then you
 could use either a timeout or the STRAT_COND strategy.
 
 
+## Channel Ack buffering
 
+A      feature      that      was     [introduced      in      version
+0.9.4](https://github.com/BraveSirRobin/amqphp/wiki/Upgrading)      is
+Channel   ack  buffering.    The   basic  idea   here   is  that   the
+\amqphp\Channel class can now make  us of the [amqp basic.ack multiple
+flag](http://www.rabbitmq.com/amqp-0-9-1-quickref.html#basic.ack)   to
+acknowledge received  messages en-masse rather  than having to  send a
+single basic.ack for every  received message.  The motivation for this
+feature is  reduce network overhead  for busy consumers, by  setting a
+high  buffer value  you  send ack  messages  less frequently,  thereby
+reducing network overhead.
+
+To  use the  buffer feature,  simply set  the ackBuffer  field  of the
+\amqphp\Channel object to a suitable value:
+
+    $chan = $conn->openChannel();
+    $chan->ackBuffer = 200; // Send acks after every 200 messages
+    $chan->addConsumer(...);
+    $conn->select(); //etc..
+
+Your Consumer  will behave as normal,  returning one (or  more) of the
+\amqphp\CONSUMER_* consts, but behind the scenes the Channel will save
+up these messages to be sent at a later time.
+
+Although this feature doesn't take any extra effort to use, it changes
+the behaviour of consuming channels in some subtle ways, and there are
+some other consideration to bear in mind:
+
+# The current implementation will always  flush (n)acks as soon as the
+  response changes from an ack to  a reject.  For this reason, you can
+  consider  the $ackBuffer value  to mean  "buffer *up  to* $ackBuffer
+  acks"
+# If  your  consumer is  in  an infinite  select  loop,  there may  be
+  outstanding acks when the event loop blocks, hence from the point of
+  view  of the broker  the buffered  acks will  delay the  broker from
+  dequeueing messages.
+# Setting  this value  to  a  number greater  than  1 constrains  your
+  ability to manage acking manually.  Lets say you want to selectively
+  delay  acking  particular  messages  for  some  application-specific
+  reason  - normally you  would simply  not return  a value  from your
+  Consumer->handleDelivery() handler and  the channel would not bother
+  sending the  ack.  However, if  the $ackBuffer is greater  than one,
+  subsequent message acks will implicitly ack the delayed message.  If
+  you  want  to  manage  acking  yourself, then  you  should  set  the
+  $ackBuffer to  1, this way the  Channel will send  ack messages with
+  *multiple=false*, meaning  the delayed  messages will remain  on the
+  broker.
+
+Point 2 here should be of particular interest, for this reason I would
+suggest only  using this feature  for consumers that  have predictably
+high volumes of incoming messages, where the event loop is unlikely to
+block for very long.
 
 [Previous Chapter : A simple message reader](Receiving)
 
