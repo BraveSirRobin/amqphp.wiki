@@ -1,5 +1,35 @@
 # Upgrade notes for Amqphp, all versions.
 
+# Version 0.9.5 - March 2012
+* Changes to the publish confirms feature:
+ 1. Channel  will now  save a  copy of each  outgoing message  when in
+     confirm  mode,  this  could   have  RAM  usage  implications  for
+     processes that publish large numbers of messages
+ 2. When confirm (n)acks are received, the Channel delivers the actual
+     message  that  is  being  confirmed to  the  ChannelEventHandler.
+     Previously,  the Channel would  deliver the  incoming ack  to the
+     CEH, which is pretty useless because the only information held in
+     the ack is the message  sequence number (which is internal to the
+     Channel)   and  because   the  broker   often  sends   acks  with
+     multiple=true, which means the channel delivers the same incoming
+     ack message many times.
+* Bug     fix     for    an     issue     reported    via.     Github:
+  https://github.com/BraveSirRobin/amqphp/issues/7
+ 1. Only specify  the multiple=true flag on (n)acks  if the $ackBuffer
+    value is >  1.  This means that you can do  "out of order" acking,
+    whereby  you return  CONSUMER_* responses  intermingled  with NULL
+    responses, and  the CONSUMER_* responses won't  implicitly ack the
+    messages for which  the Consumer returned NULL.  Note  that if you
+    do this,  it's your responsibility  to ack or reject  the messages
+    that your  consumer returned NULL for,  if you don't  do this then
+    you'll end up losing  messages, or having messages re-delivered to
+    other consumers
+* Fixes  and  cleanups in  the  low-level socket  code  -  make the  2
+  implementations  more   alike,  ensure  that  all   sockets  are  in
+  no-blocking mode and use select() to do blocking reads / writes.
+* Stability fixes to better handle unexpected socket closure
+* Some more features for the demo scripts
+
 ## Version 0.9.4
 * Important bug  fix in EventHandler  - the parameters to  the system   select command were wrong and resulted in very high CPU usage.  The   behaviour of consumers didn't seem to be affected by this issue, it
    only caused excessive CPU usage (YMMV)
