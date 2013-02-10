@@ -1,6 +1,12 @@
 # Upgrade notes for Amqphp, all versions.
 
-# Version 0.9.5 - March 2012
+## Version 0.9.6 - February 2013
+* Duplicated all namespace level consts as class consts inside the amqphp/Connection class.  This is to make it possible to autoload all Amqphp classes.  Changed all references to the namespace level consts to use the class ones instead - the namespace level consts are now considered depricated and are present for backwards compatibility only.
+* Included a composer JSON file so that people can install the package with Composer
+* Updated the EventLoop implementation to deal with missed heartbeats.  If a network connection is broken between Amqphp and the broker, and heartbeats are in use, the EventLoop class will throw an exception when the broker heartbeats are missed.
+
+
+## Version 0.9.5 - March 2012
 * Changes to the publish confirms feature:
  1. Channel  will now  save a  copy of each  outgoing message  when in
      confirm  mode,  this  could   have  RAM  usage  implications  for
