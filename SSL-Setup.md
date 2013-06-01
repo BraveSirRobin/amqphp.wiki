@@ -61,3 +61,5 @@ Here's a complete example which uses XML to represent the connection parameters 
 </conn_params>
 
 ```
+
+For users who don't use the Factory, substitute a associative array having the same nesting hierarchy.
