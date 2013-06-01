@@ -15,9 +15,9 @@ cat client/cert.pem >> php-client-cert.pem
 cat testca/cacert.pem >> php-client-cert.pem
 
 # For the Server cert
-server/key.pem > php-server-cert.pem
-server/cert.pem >> php-server-cert.pem
-testca/cacert.pem >> php-server-cert.pem
+cat server/key.pem > php-server-cert.pem
+cat server/cert.pem >> php-server-cert.pem
+cat testca/cacert.pem >> php-server-cert.pem
 ```
 
 Here's a complete example which uses XML to represent the connection parameters (you can use this with the [Factory](https://github.com/BraveSirRobin/amqphp/blob/master/src/amqphp/Factory.php) component).
