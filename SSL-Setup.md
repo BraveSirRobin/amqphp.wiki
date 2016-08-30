@@ -2,7 +2,7 @@
 
 Amqphp supports SSL with client certificates and peer verification via. the [StreamSocket](https://github.com/BraveSirRobin/amqphp/blob/master/src/amqphp/StreamSocket.php) class which uses the low-level [PHP streams API](http://www.php.net/streams).  To set up an SSL connection you must use the correct options in the [Connection](https://github.com/BraveSirRobin/amqphp/blob/master/src/amqphp/Connection.php) constructor which accepts a nested associative array that defines all connection parameters.  The parameters which matter to SSL are (assuming that `$arg` is the constructor argument):
 
- 1. `$arg['socketImpl'] = "\\amqphp\\StreamSocket"`  This forces the use of the StreamSocket class which is required fort SSL
+ 1. `$arg['socketImpl'] = "\\amqphp\\StreamSocket"`  This forces the use of the StreamSocket class which is required for SSL
  2. `$arg['socketParams']['url'] = "ssl://blah.com:5671"`  This value is passed directly to the low level [stream_socket_client](http://www.php.net/stream_socket_client) function's first argument, and so the URL must use the `ssl://` scheme
  3. `$arg['socketParams']['context']['ssl']['...'] = '...'`  The `context` sub-array is passed to [stream_context_create](http://www.php.net/stream_context_create) and eventually used when opening the SSL connection, so any of the [SSL context options](http://www.php.net/manual/en/context.ssl.php) which are available on your system can be set here.
 
